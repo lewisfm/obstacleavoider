@@ -1,0 +1,7 @@
+{
+  "flags": "--timescale 1ns/1ps",
+  "index": [
+    { "excludeDirs": ["_build"] },
+    { "dirs": [".slang/lib"] }
+  ]
+}
