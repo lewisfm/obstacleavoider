@@ -65,15 +65,17 @@ module i2c_controller
     logic [2:0] current_bit;
     logic [7:0] byte_buf;
     logic will_nack_after_read;
-    assign ready = state == I2C_IDLE;
+    assign ready = state == IDLE;
 
     logic sda_ctrl = 1'b1;
     logic last_sda;
     logic sda_filtered;
+    // Keeps the clock from falling so we don't tick while stopped.
+    logic bus_stopped = '1;
     // Note, since these wires have pull up resistors, we just disable the tristate buffer when we
     // want them to be high.
     assign sda = sda_ctrl ? 1'bz : 1'b0;
-    assign scl = timer[NTIMER - 1] ? 1'bz : 1'b0;
+    assign scl = (timer[NTIMER - 1] | bus_stopped) ? 1'bz : 1'b0;
 
     // This triggers for one timer tick in the middle of SCL being low.
     // Used to write to SDA.
@@ -88,7 +90,11 @@ module i2c_controller
     assign scl_high_tick = timer == (('b1 << (NTIMER - 1)) | 'b1 << (NTIMER - 2));
 
     always_ff @(posedge clk) begin
-        timer <= timer + 'b1;
+        // Don't run the timer while we're waiting for a command.
+        // Note: holding timer at 0 pulls down the clock, so commands like STOP which need to leave
+        // the bus high when finished must use the `bus_stopped` override.
+        if (state == IDLE) timer <= '0;
+        else timer <= timer + 1'b1;
         // Synchronizer
         last_sda <= sda;
         sda_filtered <= last_sda;
@@ -101,6 +107,7 @@ module i2c_controller
             sda_ctrl <= '1;
             response_data <= '0;
             response_nack <= '0;
+            bus_stopped <= '1;
         end else if (command_send & ready) begin: cmd_handler // Command handler.
             case (command)
                 I2C_IDLE: state <= IDLE;
@@ -127,6 +134,7 @@ module i2c_controller
                 if (scl_high_tick) begin
                     state <= DONE;
                     sda_ctrl <= '0;
+                    bus_stopped <= '0;
                 end
             end
             STOPPING: begin: stop_tick
@@ -135,6 +143,7 @@ module i2c_controller
                 if (scl_high_tick & sda_ctrl == '0) begin
                     state <= DONE;
                     sda_ctrl <= '1;
+                    bus_stopped <= '1;
                 end
             end
             WRITING: if (scl_low_tick) begin: write_tick
