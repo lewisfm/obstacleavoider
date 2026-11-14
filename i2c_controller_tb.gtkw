@@ -1,0 +1,20 @@
+[*] GTKWave display configuration for 'apio sim i2c_controller_tb.sv'
+[*] THIS FILE WAS GENERATED AUTOMATICALLY BY APIO.
+[*] DO NOT EDIT IT MANUALLY!
+[*] To customize this file, run 'apio sim i2c_controller_tb.sv'
+[*] and save the file from GTKWave.
+
+[*] GTKWave Analyzer v3.4.0 (w)1999-2022 BSI
+
+[*]
+i2c_controller_tb.clk
+i2c_controller_tb.command[2:0]
+i2c_controller_tb.command_data[7:0]
+i2c_controller_tb.command_nack
+i2c_controller_tb.command_send
+i2c_controller_tb.ready
+i2c_controller_tb.reset
+i2c_controller_tb.response_data[7:0]
+i2c_controller_tb.response_nack
+i2c_controller_tb.scl
+i2c_controller_tb.sda

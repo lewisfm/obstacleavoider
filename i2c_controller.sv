@@ -1,16 +1,20 @@
-
-typedef enum logic [2:0] {
-    I2C_IDLE,
-    I2C_START,
-    I2C_STOP,
-    I2C_WRITE,
-    I2C_READ
-} i2c_command_t;
+package i2c_pkg;
+    typedef enum logic [2:0] {
+        I2C_IDLE,
+        I2C_START,
+        I2C_STOP,
+        I2C_WRITE,
+        I2C_READ
+    } i2c_command_t;
+endpackage
 
 /// I2C controller
-module i2c_controller #(
+module i2c_controller
+    import i2c_pkg::*;
+#(
     /// Times `clk` has to toggle per SCL clock cycle.
-    parameter CLK_DIV = 100
+    /// Rounded up to the next power of 2, must be 4 or larger.
+    parameter CLK_DIV = 128
 ) (
     /// I2C controller clock.
     input logic clk,
@@ -26,16 +30,19 @@ module i2c_controller #(
 
     // -- Controller command and control --
 
-    /// Ready for a new command.
+    /// This is set high when the controller is ready for a new command. Always 0 when
+    /// `command_send` is set high.
     output logic ready,
+    /// What the I2C controller should do next, write `command_send = 1` to commit.
     input i2c_command_t command,
-    input logic [7:0] command_arg,
+    /// If command is I2C_WRITE, this is the data to write.
+    input logic [7:0] command_data,
+    /// If command is I2C_READ, this is whether to NACK after reading is finished.
     input logic command_nack,
+    /// When pulled high at the beginning of a clock cycle and `ready`, the next command is started.
     input logic command_send,
 
     // Target responses.
-
-    output logic response_ready,
     output logic [7:0] response_data,
     output logic response_nack
 );
@@ -43,33 +50,36 @@ module i2c_controller #(
         IDLE,
         STARTING,
         STOPPING,
-        WRITING
+        WRITING,
+        RECV_ACK_NACK,
+        READING,
+        TXMT_ACK_NACK,
+        DONE
     } state_t;
 
     // https://vlsifacts.com/how-to-design-a-clock-divider-in-verilog/
     localparam int NTIMER = $clog2(CLK_DIV);
     logic [NTIMER - 1 : 0] timer = 0;
-    always_ff @(posedge clk) begin
-        timer <= timer + 'b1;
-    end
 
     state_t state = IDLE;
     logic [2:0] current_bit;
-    logic [7:0] byte_to_write;
-    logic nack_expected;
+    logic [7:0] byte_buf;
+    logic will_nack_after_read;
     assign ready = state == I2C_IDLE;
 
-    logic sda_ctrl = 0;
+    logic sda_ctrl = 1'b1;
+    logic last_sda;
+    logic sda_filtered;
     // Note, since these wires have pull up resistors, we just disable the tristate buffer when we
     // want them to be high.
     assign sda = sda_ctrl ? 1'bz : 1'b0;
     assign scl = timer[NTIMER - 1] ? 1'bz : 1'b0;
 
     // This triggers for one timer tick in the middle of SCL being low.
-    // Used to access SDA.
+    // Used to write to SDA.
     logic scl_low_tick;
     // Same as above, but it triggers in the middle of SCL being high.
-    // Used to create start/stop conditions.
+    // Used to create start/stop conditions or read from SDA.
     logic scl_high_tick;
 
     // e.g. if SCL is low when timer=0b0XXX, this will be 0b0100 (halfway through the low period).
@@ -77,46 +87,90 @@ module i2c_controller #(
     // Same thing as above but we set the high bit, so it's halfway through the high period.
     assign scl_high_tick = timer == (('b1 << (NTIMER - 1)) | 'b1 << (NTIMER - 2));
 
+    always_ff @(posedge clk) begin
+        timer <= timer + 'b1;
+        // Synchronizer
+        last_sda <= sda;
+        sda_filtered <= last_sda;
+    end
+
     always_ff @(posedge clk, posedge reset) begin
         if (reset) begin: rst_handler // Reset handler.
             state <= IDLE;
             current_bit <= '0;
-            sda_ctrl <= '0;
-            response_ready <= '0;
+            sda_ctrl <= '1;
             response_data <= '0;
             response_nack <= '0;
         end else if (command_send & ready) begin: cmd_handler // Command handler.
             case (command)
+                I2C_IDLE: state <= IDLE;
                 I2C_START: state <= STARTING;
                 I2C_STOP: state <= STOPPING;
-                I2C_IDLE: state <= IDLE;
-                I2C_WRITE: $error("i2c: write unimplemented");
-                I2C_READ: $error("i2c: read unimplemented");
+                I2C_WRITE: begin: cmd_write
+                    state <= WRITING;
+                    byte_buf <= command_data;
+                    current_bit <= '0;
+                end
+                I2C_READ: begin: cmd_read
+                    state <= READING;
+                    sda_ctrl <= '1;
+                    current_bit <= '0;
+                    will_nack_after_read <= command_nack;
+                end
                 default: state <= IDLE;
             endcase
         end else case (state) // Normal state machine operation.
             IDLE: ;
-            STARTING:
+            STARTING: begin: start_tick
                 // Generate start condition: bring sda high->low when scl is high.
-                if (scl_high_tick) begin: start_tick
-                    state <= IDLE;
-                    sda_ctrl <= 1'b0;
+                if (scl_low_tick) sda_ctrl <= '1;
+                if (scl_high_tick) begin
+                    state <= DONE;
+                    sda_ctrl <= '0;
                 end
-            STOPPING:
+            end
+            STOPPING: begin: stop_tick
                 // Generate stop condition: bring sda low->high when scl is high.
-                if (scl_high_tick) begin: stop_tick
-                    state <= IDLE;
-                    sda_ctrl <= 1'b1;
+                if (scl_low_tick) sda_ctrl <= '0;
+                if (scl_high_tick & sda_ctrl == '0) begin
+                    state <= DONE;
+                    sda_ctrl <= '1;
                 end
-            WRITING:
-                if (scl_low_tick) begin: write_tick
-                    if (current_bit == 3'd7) state <= IDLE;
-                    else begin
-
-                    end
+            end
+            WRITING: if (scl_low_tick) begin: write_tick
+                // Just feed it bits until we finish the byte we need to write.
+                byte_buf <= byte_buf >> 1;
+                sda_ctrl <= byte_buf[0];
+                // Did we send the last bit yet?
+                if (current_bit == 3'd7) state <= RECV_ACK_NACK;
+                else current_bit <= current_bit + 1;
+            end
+            RECV_ACK_NACK: begin: write_chk_ack_tick
+                // Release sda, then check what the target thinks.
+                if (scl_low_tick) sda_ctrl <= '1;
+                if (scl_high_tick) begin
+                    response_nack <= sda_filtered;
+                    state <= DONE;
                 end
+            end
+            READING: if (scl_high_tick) begin: read_tick
+                byte_buf <= {byte_buf[6:0], sda_filtered};
+                // Did we read the last bit yet?
+                if (current_bit == 3'd7) begin
+                    state <= TXMT_ACK_NACK;
+                end else current_bit <= current_bit + 1;
+            end
+            TXMT_ACK_NACK: begin
+                if (scl_low_tick) sda_ctrl <= will_nack_after_read;
+                if (scl_high_tick) begin
+                    state <= DONE;
+                    response_data <= byte_buf;
+                end
+            end
+            DONE: if (~command_send) state <= IDLE;
             default:
-                $fatal(1, "Unreachable");
+                // Unreachable
+                state <= IDLE;
         endcase
     end
 endmodule
