@@ -1,4 +1,4 @@
-// I2C EEPROM save/load system
+// I2C EEPROM save/load system, WIP!
 
 module save_load #(
     // Bytes to save/load
