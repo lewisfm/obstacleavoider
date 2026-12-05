@@ -14,7 +14,7 @@ always @(posedge clk) begin
     if (COLcounter == 10'd799) begin
         COLcounter <= 10'd0;
         if (ROWcounter == 10'd524) 
-            ROWcounter <= 1'd0;
+            ROWcounter <= 10'd0;
         else
             ROWcounter <= ROWcounter + 10'd1;
     end else begin
@@ -31,8 +31,7 @@ always @(posedge clk) begin
         Vstatus <= 1;
     end 
 end
-
 assign HSYNC = Hstatus;
 assign VSYNC = Vstatus;
-assign Video = (COLcounter< 10'd640) && (ROWcounter < 10'd480);
-endmodule 
+assign Video = (COLcounter < 10'd640) && (ROWcounter < 10'd480);
+endmodule
