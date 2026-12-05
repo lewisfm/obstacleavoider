@@ -1,17 +1,23 @@
-package i2c_pkg;
+package i2c;
     typedef enum logic [2:0] {
-        I2C_IDLE,
-        I2C_START,
-        I2C_STOP,
-        I2C_WRITE,
-        I2C_READ
-    } i2c_command_t;
+        /// Do nothing.
+        CMD_IDLE,
+        /// Generate a start condition.
+        CMD_START,
+        /// Generate a stop condition.
+        CMD_STOP,
+        /// Perform a byte transfer of `command_data`, then check for an ACK, storing whether one
+        /// was received in `response_nack`.
+        CMD_WRITE,
+        /// Read a byte transfer into `response_data`, then send an ACK unless command_nack was set.
+        CMD_READ
+    } command_t;
 endpackage
 
-/// I2C controller
-module i2c_controller
-    import i2c_pkg::*;
-#(
+/// I2C controller.
+///
+/// Wait for `ready` to be high before invoking a command.
+module i2c_controller #(
     /// Times `clk` has to toggle per SCL clock cycle.
     /// Rounded up to the next power of 2, must be 4 or larger.
     parameter CLK_DIV = 128
@@ -34,10 +40,10 @@ module i2c_controller
     /// `command_send` is set high.
     output logic ready,
     /// What the I2C controller should do next, write `command_send = 1` to commit.
-    input i2c_command_t command,
-    /// If command is I2C_WRITE, this is the data to write.
+    input i2c::command_t command,
+    /// If command is CMD_WRITE, this is the data to write.
     input logic [7:0] command_data,
-    /// If command is I2C_READ, this is whether to NACK after reading is finished.
+    /// If command is CMD_READ, this is whether to NACK after reading is finished.
     input logic command_nack,
     /// When pulled high at the beginning of a clock cycle and `ready`, the next command is started.
     input logic command_send,
@@ -110,15 +116,15 @@ module i2c_controller
             bus_stopped <= '1;
         end else if (command_send & ready) begin: cmd_handler // Command handler.
             case (command)
-                I2C_IDLE: state <= IDLE;
-                I2C_START: state <= STARTING;
-                I2C_STOP: state <= STOPPING;
-                I2C_WRITE: begin: cmd_write
+                i2c::CMD_IDLE: state <= IDLE;
+                i2c::CMD_START: state <= STARTING;
+                i2c::CMD_STOP: state <= STOPPING;
+                i2c::CMD_WRITE: begin: cmd_write
                     state <= WRITING;
                     byte_buf <= command_data;
                     current_bit <= '0;
                 end
-                I2C_READ: begin: cmd_read
+                i2c::CMD_READ: begin: cmd_read
                     state <= READING;
                     sda_ctrl <= '1;
                     current_bit <= '0;
