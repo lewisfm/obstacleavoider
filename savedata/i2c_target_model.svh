@@ -16,6 +16,8 @@ module i2c_target_model #(
 
     // If true, always nacks the control byte, even if it's the right address.
     bit nack_control = 0;
+    // If true, NACK the controller's writes.
+    bit nack_write = 0;
 
     // Target state.
 
@@ -38,12 +40,14 @@ module i2c_target_model #(
             @(posedge scl);
             data[i] = sda;
         end
+        $info("ctl->ctl: %b", data);
     endtask
 
     // Pop from tx_queue and send it. Should be called with SCL low; leaves SCL low.
     task automatic txmt_byte();
-        logic [7:0] data = tx_queue.pop_back();
+        logic [7:0] data = tx_queue.pop_front();
 
+        $info("tgt->ctl: %b", data);
         for (int i = 7; i >= 0; i--) begin
             sda_low = !data[i];
             @(negedge scl);
@@ -59,6 +63,7 @@ module i2c_target_model #(
 
     // Bring SDA low for a cycle to show we're here (or don't, if nack=1).
     task automatic send_ack(input bit nack = 0);
+        $info("Target is ACKing (NACK=%b)", nack);
         @(negedge scl);
         sda_low = !nack;
         @(negedge scl);
@@ -70,8 +75,8 @@ module i2c_target_model #(
         if (scl) begin
             started <= !sda;
             $info("Bus Event: %s", sda ? "Stop" : "Start");
-            if (sda) stops += 1;
-            else starts += 1;
+            if (sda) stops <= stops + 1;
+            else starts <= starts + 1;
         end
     end
 
@@ -86,15 +91,19 @@ module i2c_target_model #(
         send_ack(.nack(!active));
         if (!active) return;
 
-        if (controller_reading)
+        if (controller_reading) begin
+            $info("Target is talking now (%0d bytes in queue).", tx_queue.size());
             while (started && !nacked) begin
                 txmt_byte();
             end
-        else
+        end else begin
+            $info("Controller is talking now.");
             while (started) begin
                 recv_byte(data);
                 received.push_back(data);
+                send_ack(.nack(nack_write));
             end
+        end
     endtask
 
     initial begin

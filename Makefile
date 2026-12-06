@@ -1,5 +1,3 @@
-export PATH := $(shell apio raw -- sh -c 'echo $$PATH')
-
 BUILD := _build/default
 
 # Simulates only the i2c controller, without compiling the rest of the project.
