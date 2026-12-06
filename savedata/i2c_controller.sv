@@ -1,3 +1,4 @@
+`default_nettype none
 package i2c;
     typedef enum logic [2:0] {
         /// Do nothing.
@@ -18,7 +19,7 @@ endpackage
 ///
 /// Wait for `ready` to be high before invoking a command.
 module i2c_controller #(
-    /// Times `clk` has to toggle per SCL clock cycle.
+    /// Times `clk` has to cycle per SCL clock cycle.
     /// Rounded up to the next power of 2, must be 4 or larger.
     parameter CLK_DIV = 128
 ) (
@@ -71,7 +72,7 @@ module i2c_controller #(
     logic [2:0] current_bit;
     logic [7:0] byte_buf;
     logic will_nack_after_read;
-    assign ready = state == IDLE;
+    assign ready = state == IDLE && !command_send;
 
     logic sda_ctrl = 1'b1;
     logic last_sda;
@@ -114,7 +115,7 @@ module i2c_controller #(
             response_data <= '0;
             response_nack <= '0;
             bus_stopped <= '1;
-        end else if (command_send & ready) begin: cmd_handler // Command handler.
+        end else if (state == IDLE && command_send) begin: cmd_handler // Command handler.
             case (command)
                 i2c::CMD_IDLE: state <= IDLE;
                 i2c::CMD_START: state <= STARTING;

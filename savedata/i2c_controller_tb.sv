@@ -1,38 +1,103 @@
+`timescale 1ns / 1ps
+`default_nettype none
+`include "savedata/i2c_target_model.svh"
+
 module i2c_controller_tb;
-    import i2c_pkg::*;
+    // This is the smallest value allowed by the i2c controller.
+    localparam CLK_DIV = 4;
+    localparam logic [6:0] TARGET_ADDR = 7'b1010_000;
+    localparam TEST_DATA = 8'b1011_0111;
 
-    logic clk = '0;
-    logic reset, ready, command_nack = '0, command_send = '0, response_nack;
+    logic clk = '0, reset = '1;
+    always #5 clk = ~clk;  // Clock generator.
+
+    // tri1 defaults to 1 when not driven to match the pullup on SDA.
+    tri1 sda, scl;
+
+    logic ready, command_nack = '0, command_send = '0, response_nack;
     logic [7:0] command_data = '0, response_data;
-    i2c_command_t command = I2C_IDLE;
-    wire sda, scl;
+    i2c::command_t command = i2c::CMD_IDLE;
 
-    i2c_controller dut (
-        .clk          (clk),
-        .reset        (reset),
-        .sda          (sda),
-        .scl          (scl),
-        .ready        (ready),
-        .command      (command),
-        .command_data (command_data),
-        .command_nack (command_nack),
-        .command_send (command_send),
-        .response_data(response_data),
-        .response_nack(response_nack)
+    i2c_controller #(.CLK_DIV(CLK_DIV)) dut (.*);
+
+    i2c_target_model #(
+        .ADDR(7'b1010_000)
+    ) target (
+        .sda(sda),
+        .scl(scl)
     );
 
-    always begin
-        #10;
-        clk <= ~clk;
-    end
+    task automatic test_idle();
+        // If we don't give it any inputs it should stay in idle.
+        do @(posedge clk); while (!ready);
+        command_send <= '0;
+        command <= i2c::CMD_IDLE;
+        repeat (2) begin
+            @(posedge clk);
+            assert (ready)
+            else $error("controller left idle w/o command");
+        end
 
+        // Even sending the idle command should make it busy (async).
+        command_send = '1;
+        #1
+            assert (!ready)
+            else $error("controller wasn't made busy when sending cmd");
+        command_send = '0;
+    endtask
+
+    // Wait for the controller to idle, then send a command.
+    task automatic send(input i2c::command_t cmd, input logic [7:0] data = '0,
+                        input logic nack = '0,
+                        // If true, wait for the controller to idle again.
+                        input bit await = 1);
+        do @(posedge clk); while (!ready);
+        command <= cmd;
+        command_data <= data;
+        command_nack <= nack;
+        command_send <= '1;
+        @(posedge clk);
+        command_send <= '0;
+        command <= i2c::CMD_IDLE;
+        if (await) do @(posedge clk); while (!ready);
+    endtask
+
+
+    logic [7:0] received;
     initial begin
-        $dumpvars(0, i2c_controller_tb);
-
-        reset = '1;
-        #15;
+        repeat (2) @(posedge clk);
         reset = '0;
-        #10;
+        @(posedge clk);
+
+        assert (sda == '1)
+        else $error("SDA should init to 1");  // so we can generate START
+
+        test_idle();
+
+        send(i2c::CMD_START, .await(0));
+        do @(posedge clk); while (scl);
+        assert (sda == '0)
+        else $error("start condition was not generated before scl fell");
+
+        send(i2c::CMD_WRITE, .data({TARGET_ADDR, 1'b1}));
+        assert (!response_nack)
+        else $error("target nacked on control byte");
+        assert (target.active)
+        else $error("i2c controller didn't active the target");
+
+        send(i2c::CMD_WRITE, .data(TEST_DATA));
+        received = target.received.pop_back();
+        assert (!response_nack)
+        else $error("target nacked on test data byte");
+        assert (received == TEST_DATA)
+        else $error("target got %b instead of %b", received, TEST_DATA);
+        assert (target.active)
+        else $error("target should still be active after writing data");
+
+        send(i2c::CMD_STOP, .await(0));
+        do @(posedge clk); while (scl);
+        assert (sda == '1)
+        else $error("stop condition was not generated before scl fell");
 
         #100;
         $finish();
