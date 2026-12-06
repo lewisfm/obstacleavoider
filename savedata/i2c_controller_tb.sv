@@ -83,14 +83,14 @@ module i2c_controller_tb;
         assert (!response_nack)
         else $error("target nacked on control byte");
         assert (target.active)
-        else $error("i2c controller didn't active the target");
+        else $error("i2c controller didn't activate the target");
 
         send(i2c::CMD_WRITE, .data(TEST_DATA));
         received = target.received.pop_back();
         assert (!response_nack)
         else $error("target nacked on test data byte");
         assert (received == TEST_DATA)
-        else $error("target got %b instead of %b", received, TEST_DATA);
+        else $error("target reported getting %b instead of %b", received, TEST_DATA);
         assert (target.active)
         else $error("target should still be active after writing data");
 
