@@ -1,3 +1,7 @@
+// Module which mocks an I2C target.
+// It responds to address `ADDR`, and automatically saves things the controller writes to it for
+// testing purposes (you can the read bytes with "model.received.pop_front()"). Similarly, bytes
+// pushed to the `tx_queue` are sent when the controller reads.
 module i2c_target_model #(
     // Address the target should respond to. Technically the EEPROM has multiple of these, but this
     // should be good enough for testing.
@@ -32,6 +36,10 @@ module i2c_target_model #(
     // Number of starts and stops seen by the target.
     int starts = 0, stops = 0;
 
+
+    bit t_partial_recv = 0;
+    bit t_transmitting = 0;
+
     // Sample 8 bits from SDA.
     task automatic recv_byte(output logic [7:0] data);
         // MSB is transmitted first, so start there (7) and work down to LSB (0).
@@ -39,34 +47,43 @@ module i2c_target_model #(
             // The data is only supposed to be defined when SCL is high.
             @(posedge scl);
             data[i] = sda;
+            t_partial_recv = 1;
         end
-        $info("ctl->ctl: %b", data);
+        $info("ctl->tgt: %b", data);
+        @(negedge scl);
     endtask
 
     // Pop from tx_queue and send it. Should be called with SCL low; leaves SCL low.
     task automatic txmt_byte();
-        logic [7:0] data = tx_queue.pop_front();
+        logic [7:0] data;
+        t_transmitting = 1;
+        if (tx_queue.size == 0) $error("Target read past the end of its TX queue!");
+        data = tx_queue.pop_front();
 
-        $info("tgt->ctl: %b", data);
         for (int i = 7; i >= 0; i--) begin
             sda_low = !data[i];
             @(negedge scl);
         end
         // Release SDA
         sda_low = '0;
+        $info("tgt->ctl: %b", data);
 
         // Did controller nack us?
         @(posedge scl);
         nacked = sda;
         @(negedge scl);
+        t_transmitting = 0;
     endtask
 
     // Bring SDA low for a cycle to show we're here (or don't, if nack=1).
     task automatic send_ack(input bit nack = 0);
         $info("Target is ACKing (NACK=%b)", nack);
-        @(negedge scl);
         sda_low = !nack;
         @(negedge scl);
+        // If we're stopped during send_ack, that's flaky because it only works if we're NACKing.
+        // If we're stopped once we start getting data from recv_byte, that's just misplaced but
+        // it's still not clear what the target should do.
+        t_partial_recv = 0;
         sda_low = '0;
     endtask : send_ack
 
@@ -82,14 +99,17 @@ module i2c_target_model #(
 
     task automatic transact();
         logic [7:0] data;
+        $info("Begin transaction");
         nacked = 0;
+        active = 0;
 
         recv_byte(data);
         active = (data[7:1] == ADDR && !nack_control);
         $info("Got control byte: %b (ACKing = %b)", data, active);
         controller_reading = data[0];
         send_ack(.nack(!active));
-        if (!active) return;
+        // Ignore everything until the next STOP or repeated START.
+        if (!active) wait (0);
 
         if (controller_reading) begin
             $info("Target is talking now (%0d bytes in queue).", tx_queue.size());
@@ -104,18 +124,32 @@ module i2c_target_model #(
                 send_ack(.nack(nack_write));
             end
         end
+        $info("Complete transaction");
+        wait (0);
     endtask
 
     initial begin
         // FIXME: if the controller sends a stop during the recv_byte this will break.
         forever begin
-            @(posedge started);
-            while (started) begin
-                $info("Begin transaction");
+            // If we're stopped, wait to start again before transacting.
+            wait (started);
+            fork
                 transact();
-                // Wait for the next start or stop (sda changes while scl high).
+                // Check for stop or repeated start (SDA changes while SCL high)
                 do @(sda); while (!scl);
-            end
+            join_any
+            disable fork;
+
+            assert (!t_partial_recv)
+            else   $error("Target didn't finish reading before the controller sent a STOP");
+            // If the controller stops us while we're talking, that's flaky because it only works
+            // if we happen to not be holding the data line low during the STOP.
+            assert (!t_transmitting)
+            else   $error("Controller sent a STOP while the target owned the data line");
+
+            sda_low = 0;
+            t_transmitting = 0;
+            t_partial_recv = 0;
         end
     end
 endmodule
