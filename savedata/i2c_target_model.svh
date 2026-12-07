@@ -1,3 +1,6 @@
+// This is a header so that APIO doesn't try to synthesize it. It's also not a testbench because
+// there's no DUT.
+
 // Module which mocks an I2C target.
 // It responds to address `ADDR`, and automatically saves things the controller writes to it for
 // testing purposes (you can the read bytes with "model.received.pop_front()"). Similarly, bytes
@@ -47,10 +50,13 @@ module i2c_target_model #(
             // The data is only supposed to be defined when SCL is high.
             @(posedge scl);
             data[i] = sda;
+            // Before this point we're not sure if this is actually a new transaction, since the
+            // controller might be setting up for a STOP. But once we've entirely received the first
+            // bit and the clock has fallen again, it must really be a transaction.
+            @(negedge scl);
             t_partial_recv = 1;
         end
         $info("ctl->tgt: %b", data);
-        @(negedge scl);
     endtask
 
     // Pop from tx_queue and send it. Should be called with SCL low; leaves SCL low.
@@ -90,10 +96,12 @@ module i2c_target_model #(
     // If SDA changes while the clock is high, that's a start or stop.
     always @(sda) begin
         if (scl) begin
-            started <= !sda;
-            $info("Bus Event: %s", sda ? "Stop" : "Start");
-            if (sda) stops <= stops + 1;
-            else starts <= starts + 1;
+            // These are blocking because the transaction logic uses them immediately after the
+            // stop/start event to decide what to do, so the values ned to be ready then.
+            started = !sda;
+            $info("Bus Event: %s", started ? "Start" : "Stop");
+            if (started) starts += 1;
+            else stops += 1;
         end
     end
 
@@ -129,7 +137,6 @@ module i2c_target_model #(
     endtask
 
     initial begin
-        // FIXME: if the controller sends a stop during the recv_byte this will break.
         forever begin
             // If we're stopped, wait to start again before transacting.
             wait (started);
@@ -141,11 +148,19 @@ module i2c_target_model #(
             disable fork;
 
             assert (!t_partial_recv)
-            else   $error("Target didn't finish reading before the controller sent a STOP");
+            else
+                $error(
+                    "Target didn't finish reading before the controller sent a %s",
+                    started ? "repeated START" : "STOP"
+                );
             // If the controller stops us while we're talking, that's flaky because it only works
             // if we happen to not be holding the data line low during the STOP.
             assert (!t_transmitting)
-            else   $error("Controller sent a STOP while the target owned the data line");
+            else
+                $error(
+                    "Controller sent a %s while the target owned the data line",
+                    started ? "repeated START" : "STOP"
+                );
 
             sda_low = 0;
             t_transmitting = 0;
