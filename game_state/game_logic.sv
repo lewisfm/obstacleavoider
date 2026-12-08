@@ -1,23 +1,44 @@
 module game_logic (
     input logic clk,
     input logic rst,
-
+    // I need these inputs and frame_tick, have everything else
+    input logic leftInput,
+    input logic rightInput,
+    input logic upInput,
+    input logic downInput,
+    input logic boost,
+    input logic frame_tick,
+    output logic pothole_positions,
+    output logic [1:0] game_state,
+    output logics [3:0] minutes,
+    output logic [5:0] seconds
 );
 
-    // How can I get frames?
+    // Left to do: map, potholes coordinates, is_hit, leaderboard.
+
     logic [6:0] dmg;
     logic [15:0] random_num;
+    logic [1:0] state_input;
+    logic curr_input = leftInput | rightInput | upInput | downInput | boost;
+    logic [9:0] car_x;
+    logic [2:0] scroll_speed;
 
+    state_input u_state_input (.clk(clk), .rst(rst), .y_position(y_position),
+                                .curr_input(curr_input), 
+                                .state_input(state_input));
     rng u_rng(.clk(clk), .rst(rst), .random_num(random_num));
-    game_state u_game_state(.in(), .clk(clk), .rst(rst));
+    game_state u_game_state(.in(state_input), .clk(clk), .rst(rst),
+                            .game_state(game_state));
     map u_map(.clk(clk), .rst(rst), .frame_tick(frame_tick));
     potholes u_potholes(.clk(clk), .rst(rst), 
                         .random_num(random_num), .pothole_positions());
-    car u_car(.clk(clk), .rst(rst), .car_x(), .scroll_speed());
+    car u_car(.clk(clk), .rst(rst), .left(left), .right(right), .up(up), 
+                .down(down), .turbo(turbo), .car_x(car_x), 
+                .scroll_speed(scroll_speed));
     health u_health(.hit_amount(dmg), .rst(rst), .clk(clk), .health(health));
-    hit u_hit(.is_hit(), .clk(clk), .rst(rst), .dmg(dmg));
-    xy_speed u_xy_speed(.rst(rst), .clk(clk), .frame_tick(frame_tick),
-                        .left(), .right(), .up(), .down(),
-                        .turbo(), .y_speed(y_speed), .x_speed(x_speed));
+    hit u_hit(.is_hit(), .clk(clk), .rst(rst), .dmg(dmg));  
+    timer u_timer(.frame_tick(frame_tick), .rst(rst), 
+                    .stop(game_state[1] == 1), .minutes(minutes), 
+                    .seconds(seconds))
 
 endmodule

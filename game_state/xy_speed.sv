@@ -35,6 +35,8 @@ module xy_speed #(
             y_accel <=  x_accel + (x_accel_speed * up) + 
                         (x_accel_speed * (-1 * down)) + 
                         (boost_accel_speed * boost);
+            x_speed <= x_accel;
+            y_speed <= y_accel;
         end
     end
 

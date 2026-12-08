@@ -2,7 +2,8 @@ module game_state (
     // 00 is no input, 01 is start, 10 is death, 11 is win
     logic input [1:0] in,
     logic input clk,
-    logic input rst
+    logic input rst,
+    logic output [1:0] game_state
 );
 
     typedef enum logic [1:0] {
@@ -36,6 +37,7 @@ module game_state (
                                 current_state;
             default: current_state = current_state;
         endcase
+        game_state = current_state;
     end
 
 
