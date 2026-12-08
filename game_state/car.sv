@@ -9,13 +9,10 @@ module position #(
     input logic clk,
     input logic frame_tick,
     output logic car_x,
-    output logic y
+    output logic scroll_speed
 );
 
     logic [2:0] x_speed, y_speed;
-
-    speed xy_speed (.rst(rst), .clk(clk), .frame_tick(frame_tick), 
-                    .x_speed(x_speed), .y_speed(y_speed), )
 
     always_ff @(posedge clk) begin
         if (rst) begin

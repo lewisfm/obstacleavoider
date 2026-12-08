@@ -1,7 +1,8 @@
 module game_state (
     // 00 is no input, 01 is start, 10 is death, 11 is win
     logic input [1:0] in,
-    logic input clk
+    logic input clk,
+    logic input rst
 );
 
     typedef enum logic [1:0] {
@@ -13,7 +14,12 @@ module game_state (
     game_states next_state, current_state;
 
     always_ff @(posedge clk) begin
-        next_state <= current_state;
+        if (rst) begin
+            current_state <= start_screen;
+        end
+        else begin
+            next_state <= current_state;
+        end
     end
 
     always_comb begin
