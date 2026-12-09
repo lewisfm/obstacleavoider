@@ -2,7 +2,7 @@ module hit (
     logic input is_hit,
     logic input clk,
     logic input rst,
-    logic output dmg
+    logic output [6:0] dmg
 );
 
     rng u_rng (.clk(clk), .rst(rst));

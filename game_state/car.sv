@@ -26,7 +26,6 @@ module car #(
     always_ff @(posedge clk) begin
         if (rst) begin
             car_x = 10'd320;
-            y = 14'd0;
         end
         else if (frame_tick) begin
             car_x <= (car_x + x_speed >= MAX_X) ? 
