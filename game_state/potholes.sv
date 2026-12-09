@@ -16,7 +16,7 @@ module potholes
     rng u_rng(.clk(clk), .rst(rst), 
                 .new_game(new_game), .random_num(random_num));
 
-    always_ff @(posedge frame_tick) begin
+    always_ff @(posedge clk) begin
         if (rst | new_game) begin
             dist_since_last_pothole <= 40;
             last_pothole_y <= 0;
@@ -24,7 +24,7 @@ module potholes
                 pothole_positions[i].active <= 0;
             end
         end
-        else if (dist_since_last_pothole >= 40 & random_num[0]) begin
+        else if (dist_since_last_pothole >= 40 & random_num[0] & frame_tick) begin
             for (int i = 0; i <= random_num[1:0]; i += 1) begin
                 for (int y = 0; y <= MAX_POTHOLES; y += 1) begin
                     if (~pothole_positions[y].active) begin

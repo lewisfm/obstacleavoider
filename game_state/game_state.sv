@@ -12,15 +12,15 @@ module game_state
 
     game_states next_state, current_state;
 
-    always_ff @(posedge frame_tick) begin
+    always_ff @(posedge clk) begin
         if (rst) begin
             current_state <= start_screen;
         end
-        else begin
+        else if (frame_tick) begin
             current_state <= next_state;
         end
     end
-
+    
     always_comb begin
         case (in)
             2'b00: next_state = current_state;

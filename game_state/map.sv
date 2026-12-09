@@ -1,21 +1,21 @@
-module map 
-    import game_params::*;
-(
+module map (
     input logic clk,
     input logic rst,
     input logic frame_tick,
     input logic new_game,
     input logic [2:0] scroll_speed,
-    output logic curr_y
+    output logic [13:0] curr_y
 );
 
-    always_ff @(posedge frame_tick) begin
+    always_ff @(posedge clk) begin
         if (rst | new_game) begin
             curr_y <= 40;
         end
-        else begin
-            curr_y <= curr_y + scroll_speed;
+        else if (frame_tick) begin
+            curr_y <= curr_y + {11'b0, scroll_speed};
         end
     end
 
+
 endmodule
+

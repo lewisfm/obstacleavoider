@@ -47,8 +47,8 @@ module game_logic
                     .pothole_positions(pothole_positions), .is_hit(is_hit));
     hit u_hit(.is_hit(is_hit), .clk(clk), .rst(rst), .new_game(new_game), 
                 .dmg(dmg));  
-    timer u_timer(.frame_tick(frame_tick), .rst(rst), .new_game(new_game),
-                    .stop(game_state[1]), .minutes(minutes), 
-                    .seconds(seconds));
+    timer u_timer(.clk(clk), .frame_tick(frame_tick), .rst(rst),
+                    .new_game(new_game), .stop(game_state[1]),
+                    .minutes(minutes), .seconds(seconds));
 
 endmodule

@@ -1,6 +1,4 @@
-module rng 
-    import game_params::*;
-(
+module rng (
     input logic clk,
     input logic rst,
     input logic new_game,
