@@ -1,17 +1,17 @@
 // y position is map position not car position.
-module car #(
-    parameter logic [9:0] MAX_X = 10'd640,
-    parameter logic [9:0] MIN_X = 10'd0,
-) (
+module car   
+    import game_params::*; 
+(
     input logic rst,
     input logic clk,
+    input logic new_game,
     input logic frame_tick,
     input logic left,
     input logic right,
     input logic up,
     input logic down,
     input logic turbo,
-    output logic car_x,
+    output logic [9:0] car_x,
     output logic [2:0] scroll_speed
 );
 
@@ -20,7 +20,7 @@ module car #(
     xy_speed u_xy_speed (.rst(rst), .clk(clk), .frame_tick(frame_tick),
                         .left(left), .right(right), .up(up), .down(down),
                         .turbo(turbo), .y_speed(scroll_speed), 
-                        .x_speed(x_speed))
+                        .new_game(new_game), .x_speed(x_speed));
 
 
     always_ff @(posedge clk) begin

@@ -1,35 +1,38 @@
-module rng (
-    logic input clk,
-    logic input rst,
-    logic output [15:0] random_num
+module rng 
+    import game_params::*;
+(
+    input logic clk,
+    input logic rst,
+    input logic new_game,
+    output logic [15:0] random_num
 );
     logic n;
   
-    assign n = r[0] ^ r[3];
+    assign n = random_num[10] ^ random_num[12] 
+                ^ random_num[13] ^ random_num[15];
 
 
     always_ff @(posedge clk) begin
-        if (rst) begin
+        if (rst | new_game) begin
             random_num = 16'b1;
         end
         else begin
-            // I fucking love hardcoding indices. genvar loop?
-            q[15] <= q[14];
-            q[14] <= q[13];
-            q[13] <= q[12];
-            q[12] <= q[11];
-            q[11] <= q[10];
-            q[10] <= q[9];
-            q[9] <= q[8];
-            q[8] <= q[7];
-            q[7] <= q[6];
-            q[6] <= q[5];
-            q[5] <= q[4];
-            q[4] <= q[3];
-            q[3] <= q[2];
-            q[2] <= q[1];
-            q[1] <= q[0];
-            q[0] <= q[15];
+            random_num[15] <= random_num[14];
+            random_num[14] <= random_num[13];
+            random_num[13] <= random_num[12];
+            random_num[12] <= random_num[11];
+            random_num[11] <= random_num[10];
+            random_num[10] <= random_num[9];
+            random_num[9] <= random_num[8];
+            random_num[8] <= random_num[7];
+            random_num[7] <= random_num[6];
+            random_num[6] <= random_num[5];
+            random_num[5] <= random_num[4];
+            random_num[4] <= random_num[3];
+            random_num[3] <= random_num[2];
+            random_num[2] <= random_num[1];
+            random_num[1] <= random_num[0];
+            random_num[0] <= n;
         end
     end
 endmodule
