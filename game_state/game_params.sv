@@ -31,13 +31,18 @@ package game_params;
     localparam TURBO_Y_ACCEL = 6;
 
     // Need real settings.
-    localparam logic [5:0] POTHOLE_W [3] = '{16, 24, 32};
-    localparam logic [5:0] POTHOLE_H [3] = '{12, 16, 20};
+    localparam POTHOLE_W0 = 16;
+    localparam POTHOLE_W1 = 24;
+    localparam POTHOLE_W2 = 32;
+    localparam POTHOLE_H0 = 12;
+    localparam POTHOLE_H1 = 16;
+    localparam POTHOLE_H2 = 20;
     localparam CAR_W = 5;
     localparam CAR_H = 5;
     localparam MAX_POTHOLES = 16;
     localparam MIN_Y_DISTANCE_TO_POTHOLES = 40;
     localparam BOTTOM_Y_DISTANCE_TO_CURR_Y = -40;
+    localparam POTHOLE_BITS = 29;
 
 
     // Pothole struct

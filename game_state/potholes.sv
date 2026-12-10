@@ -5,7 +5,7 @@ module potholes (
     input logic frame_tick,
     input logic new_game,
     input logic [13:0] curr_y,
-    output game_params::pothole_t [MAX_POTHOLES - 1:0] pothole_positions
+    output logic [MAX_POTHOLES-1:0][POTHOLE_BITS-1:0] pothole_positions
 );
 
     logic [15:0] random_num;
@@ -22,8 +22,10 @@ module potholes (
             dist_since_last_pothole <= MIN_Y_DISTANCE_TO_POTHOLES;
             last_pothole_y <= 0;
             for (int i = 0; i < MAX_POTHOLES; i += 1) begin
-                pothole_positions[i].active <= 0;
-                pothole_positions[i].been_hit <= 0;
+                p = pothole_positions[i];
+                p.active = 0;
+                p.been_hit = 0;
+                pothole_positions[i] <= p;
             end
         end
         // Activation logic
@@ -49,7 +51,7 @@ module potholes (
                                 p.size = random_num[1:0];
                             end
                             // Pothole x
-                            if (random_num[9:0] >= MAX_X - POTHOLE_W[2]) begin
+                            if (random_num[9:0] >= MAX_X - POTHOLE_W2) begin
                                 if (random_num[9:0] <= MAX_X) begin
                                     p.x = 0;
                                 end
@@ -60,7 +62,7 @@ module potholes (
                             else begin
                                 p.x = random_num[9:0];
                             end
-                            p.y = curr_y + TOP_Y_DISTANCE_TO_CURR_Y + POTHOLE_H[2];
+                            p.y = curr_y + TOP_Y_DISTANCE_TO_CURR_Y + POTHOLE_H2;
                             dist_since_last_pothole <= 0;
                             last_pothole_y <= curr_y + TOP_Y_DISTANCE_TO_CURR_Y;
                             pothole_positions[y] <= p;
