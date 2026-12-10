@@ -1,6 +1,5 @@
-module game_state 
-    import game_params::*;
-(
+import game_params::*;
+module game_state (
     // 00 is no input, 01 is start, 10 is death, 11 is win
     input logic [1:0] in,
     input logic clk,
@@ -10,7 +9,7 @@ module game_state
     output logic [1:0] game_state
 );
 
-    game_states next_state, current_state;
+    game_params::game_states next_state, current_state = start_screen;
 
     always_ff @(posedge clk) begin
         if (rst) begin
@@ -33,15 +32,11 @@ module game_state
             2'b11: next_state = (current_state == in_game) ?
                                 win_game :
                                 current_state;
-            default: current_state = current_state;
+            default: next_state = current_state;
         endcase
         game_state = current_state;
-        if (next_state == in_game && current_state == start_screen) begin
-            new_game = 1;
-        end
-        else begin
-            new_game = 0;
-        end
+        new_game = frame_tick && (next_state == in_game) 
+                    && (current_state == start_screen);
     end
 
 
