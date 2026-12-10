@@ -1,5 +1,9 @@
-// I2C EEPROM save/load system, WIP!
+// I2C EEPROM save/load system. This is how you get the save data!
+// Make a save_load and wait for `busy` to be 0.
+// Then the save data from the last run is available from `loaded_data`.
+// To save new data, set `save_data` to the new data and set `save` to 1.
 
+`default_nettype none
 package savedata;
     // Short character, 0 is space and 1 to 26 is A-Z.
     typedef logic [4:0] char5_t;
@@ -38,7 +42,6 @@ module save_load (
     i2c::command_t command;
 
     logic loading = '1;
-    logic prev_save = '0;
     logic saving = '0;
 
     typedef enum logic [2:0] {
@@ -60,6 +63,8 @@ module save_load (
     localparam SAVEDATA_INDEX_BITS = $clog2($bits(savedata::savedata_t) / 8);
     localparam logic [SAVEDATA_INDEX_BITS-1:0] NSAVEDATA = $bits(savedata::savedata_t) / 8;
     logic [SAVEDATA_INDEX_BITS-1:0] index = '0;
+    // Each time this wraps around we need to start a new write cycle.
+    logic [3:0] write_cycle_counter = '0;
 
     logic [7:0] incoming[NSAVEDATA];
     assign loaded_data = savedata::savedata_t'(incoming);
@@ -78,22 +83,22 @@ module save_load (
         .response_nack(response_nack)
     );
 
-    assign busy = loading || saving;
-
-    always_ff @(posedge clk) begin
+    always_ff @(posedge clk, posedge reset) begin
         if (reset) begin
             command <= i2c::CMD_IDLE;
             command_send <= '0;
-            prev_save <= '0;
             saving <= '0;
             loading <= '1;  // Load automatically on startup.
             have_addressed <= '0;
+            busy <= '1;
             index <= '0;
+            write_cycle_counter <= '0;
             state <= TR_IDLE;
         end else begin
-            prev_save <= save;
-            // Start saving on posedge of `save`.
-            if (!busy && save && !prev_save) begin
+            busy <= loading || saving || save;
+            // Holding `save` high will only save once because `busy` won't go low until it's
+            // deasserted.
+            if (!busy && save) begin
                 saving <= '1;
                 index <= '0;
                 have_addressed <= '0;
@@ -102,8 +107,7 @@ module save_load (
             // This lets us send a new command later, and the i2c controller doesn't become ready
             // again until we deassert `command_send`.
             if (!i2c_ready) command_send <= '0;
-
-            if (i2c_ready)
+            else
                 case (state)
                     // Haven't yet started, e.g. we're not communicating or we're doing a repeated
                     // start.
@@ -143,17 +147,28 @@ module save_load (
                     end
                     TR_ASK_FOR_DATA: begin : TrAskData
                         command <= i2c::CMD_READ;
-                        command_nack <= '0;
+                        // If this is the last byte, we need to NACK it to tell the device to stop
+                        // reading.
+                        command_nack <= (index + 1 == NSAVEDATA);
                         command_send <= '1;
                         state <= TR_RECV_DATA;
                     end
                     TR_RECV_DATA: begin : TrRecvData
                         incoming[index] <= response_data;
-                        index <= index + 1;
                         if (index + 1 == NSAVEDATA) begin
-                            loading = '0; // Done
-                            state <= TR_IDLE;
+                            state <= TR_STOP;
                         end else state <= TR_ASK_FOR_DATA;
+                        index <= index + 1;
+                    end
+                    TR_WRITE_CYCLE: begin : TrWriteCycle
+                        if (write_cycle_counter == '1);  //TODO
+                    end
+                    TR_STOP: begin
+                        command <= i2c::CMD_STOP;
+                        command_send <= '1;
+                        state <= TR_IDLE;
+                        loading <= '0;
+                        saving <= '0;
                     end
                     TR_FAULT: ;
                     default:  ;

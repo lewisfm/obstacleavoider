@@ -1,16 +1,21 @@
-// I'm gonna track all the objects by the map y
 module map (
-    // these are gonna propagate down to all others, they come from game_state
-    // or top.
     input logic clk,
     input logic rst,
-    input logic frame_tick
+    input logic frame_tick,
+    input logic new_game,
+    input logic [2:0] scroll_speed,
+    output logic [13:0] curr_y
 );
 
-    logic [13:0] y;
-    logic [9:0] car_x;
-    position xy_position (.rst(rst), .clk(clk), .frame_tick(frame_tick)
-                        .car_x(car_x), .y(y));
-    potholes pothole_positions ();
+    always_ff @(posedge clk) begin
+        if (rst | new_game) begin
+            curr_y <= 40;
+        end
+        else if (frame_tick) begin
+            curr_y <= curr_y + {11'b0, scroll_speed};
+        end
+    end
+
 
 endmodule
+

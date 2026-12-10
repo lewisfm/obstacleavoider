@@ -1,3 +1,4 @@
+`default_nettype none
 package i2c;
     typedef enum logic [2:0] {
         /// Do nothing.
@@ -18,7 +19,7 @@ endpackage
 ///
 /// Wait for `ready` to be high before invoking a command.
 module i2c_controller #(
-    /// Times `clk` has to toggle per SCL clock cycle.
+    /// Times `clk` has to cycle per SCL clock cycle.
     /// Rounded up to the next power of 2, must be 4 or larger.
     parameter CLK_DIV = 128
 ) (
@@ -30,13 +31,13 @@ module i2c_controller #(
     // -- I2C bus --
 
     /// Data line.
-    inout wire sda,
+    inout  wire sda,
     /// Clock line.
     output wire scl,
 
     // -- Controller command and control --
 
-    /// This is set high when the controller is ready for a new command. Always 0 when
+    /// This is set high when the controller is ready for a new command. Also, forced low whenever
     /// `command_send` is set high.
     output logic ready,
     /// What the I2C controller should do next, write `command_send = 1` to commit.
@@ -45,7 +46,8 @@ module i2c_controller #(
     input logic [7:0] command_data,
     /// If command is CMD_READ, this is whether to NACK after reading is finished.
     input logic command_nack,
-    /// When pulled high at the beginning of a clock cycle and `ready`, the next command is started.
+    /// When pulled high at the beginning of a clock cycle and ready for a new command, the next
+    /// command is started.
     input logic command_send,
 
     // Target responses.
@@ -71,7 +73,7 @@ module i2c_controller #(
     logic [2:0] current_bit;
     logic [7:0] byte_buf;
     logic will_nack_after_read;
-    assign ready = state == IDLE;
+    assign ready = state == IDLE && !command_send;
 
     logic sda_ctrl = 1'b1;
     logic last_sda;
@@ -81,7 +83,7 @@ module i2c_controller #(
     // Note, since these wires have pull up resistors, we just disable the tristate buffer when we
     // want them to be high.
     assign sda = sda_ctrl ? 1'bz : 1'b0;
-    assign scl = (timer[NTIMER - 1] | bus_stopped) ? 1'bz : 1'b0;
+    assign scl = (timer[NTIMER-1] | bus_stopped) ? 1'bz : 1'b0;
 
     // This triggers for one timer tick in the middle of SCL being low.
     // Used to write to SDA.
@@ -91,7 +93,7 @@ module i2c_controller #(
     logic scl_high_tick;
 
     // e.g. if SCL is low when timer=0b0XXX, this will be 0b0100 (halfway through the low period).
-    assign scl_low_tick = timer == 'b1 << (NTIMER - 2);
+    assign scl_low_tick  = timer == 'b1 << (NTIMER - 2);
     // Same thing as above but we set the high bit, so it's halfway through the high period.
     assign scl_high_tick = timer == (('b1 << (NTIMER - 1)) | 'b1 << (NTIMER - 2));
 
@@ -107,24 +109,24 @@ module i2c_controller #(
     end
 
     always_ff @(posedge clk, posedge reset) begin
-        if (reset) begin: rst_handler // Reset handler.
+        if (reset) begin : rst_handler  // Reset handler.
             state <= IDLE;
             current_bit <= '0;
             sda_ctrl <= '1;
             response_data <= '0;
             response_nack <= '0;
             bus_stopped <= '1;
-        end else if (command_send & ready) begin: cmd_handler // Command handler.
+        end else if (state == IDLE && command_send) begin : cmd_handler  // Command handler.
             case (command)
                 i2c::CMD_IDLE: state <= IDLE;
                 i2c::CMD_START: state <= STARTING;
                 i2c::CMD_STOP: state <= STOPPING;
-                i2c::CMD_WRITE: begin: cmd_write
+                i2c::CMD_WRITE: begin : cmd_write
                     state <= WRITING;
                     byte_buf <= command_data;
                     current_bit <= '0;
                 end
-                i2c::CMD_READ: begin: cmd_read
+                i2c::CMD_READ: begin : cmd_read
                     state <= READING;
                     sda_ctrl <= '1;
                     current_bit <= '0;
@@ -132,60 +134,72 @@ module i2c_controller #(
                 end
                 default: state <= IDLE;
             endcase
-        end else case (state) // Normal state machine operation.
-            IDLE: ;
-            STARTING: begin: start_tick
-                // Generate start condition: bring sda high->low when scl is high.
-                if (scl_low_tick) sda_ctrl <= '1;
-                if (scl_high_tick) begin
-                    state <= DONE;
-                    sda_ctrl <= '0;
-                    bus_stopped <= '0;
+        end else
+            case (state)  // Normal state machine operation.
+                IDLE: ;
+                STARTING: begin : start_tick
+                    // Generate start condition: bring sda high->low when scl is high.
+                    if (scl_low_tick) sda_ctrl <= '1;
+                    if (scl_high_tick) begin
+                        state <= DONE;
+                        sda_ctrl <= '0;
+                        bus_stopped <= '0;
+                    end
                 end
-            end
-            STOPPING: begin: stop_tick
-                // Generate stop condition: bring sda low->high when scl is high.
-                if (scl_low_tick) sda_ctrl <= '0;
-                if (scl_high_tick & sda_ctrl == '0) begin
-                    state <= DONE;
-                    sda_ctrl <= '1;
-                    bus_stopped <= '1;
+                STOPPING: begin : stop_tick
+                    // Generate stop condition: bring sda low->high when scl is high.
+                    if (scl_low_tick) sda_ctrl <= '0;
+                    if (scl_high_tick & sda_ctrl == '0) begin
+                        state <= DONE;
+                        sda_ctrl <= '1;
+                        bus_stopped <= '1;
+                    end
                 end
-            end
-            WRITING: if (scl_low_tick) begin: write_tick
-                // Just feed it bits until we finish the byte we need to write.
-                byte_buf <= byte_buf >> 1;
-                sda_ctrl <= byte_buf[0];
-                // Did we send the last bit yet?
-                if (current_bit == 3'd7) state <= RECV_ACK_NACK;
-                else current_bit <= current_bit + 1;
-            end
-            RECV_ACK_NACK: begin: write_chk_ack_tick
-                // Release sda, then check what the target thinks.
-                if (scl_low_tick) sda_ctrl <= '1;
-                if (scl_high_tick) begin
-                    response_nack <= sda_filtered;
-                    state <= DONE;
+                WRITING: begin : write_tick
+                    if (scl_low_tick) begin
+                        // Just feed it bits until we finish the byte we need to write.
+                        // MSB (bit 7) is sent first.
+                        byte_buf <= byte_buf << 1;
+                        sda_ctrl <= byte_buf[7];
+                    end
+                    // Recv Ack/Nack must be entered after this high tick or it'll sample SDA one
+                    // cycle too early.
+                    if (scl_high_tick) begin
+                        // Did we send the last bit yet?
+                        if (current_bit == 3'd7) state <= RECV_ACK_NACK;
+                        else current_bit <= current_bit + 1;
+                    end
                 end
-            end
-            READING: if (scl_high_tick) begin: read_tick
-                byte_buf <= {byte_buf[6:0], sda_filtered};
-                // Did we read the last bit yet?
-                if (current_bit == 3'd7) begin
-                    state <= TXMT_ACK_NACK;
-                end else current_bit <= current_bit + 1;
-            end
-            TXMT_ACK_NACK: begin
-                if (scl_low_tick) sda_ctrl <= will_nack_after_read;
-                if (scl_high_tick) begin
-                    state <= DONE;
-                    response_data <= byte_buf;
+                RECV_ACK_NACK: begin : recv_ack_tick
+                    // Release sda, then check what the target thinks.
+                    if (scl_low_tick) sda_ctrl <= '1;
+                    if (scl_high_tick) begin
+                        response_nack <= sda_filtered;
+                        state <= DONE;
+                    end
                 end
-            end
-            DONE: if (~command_send) state <= IDLE;
-            default:
-                // Unreachable
-                state <= IDLE;
-        endcase
+                READING: begin : read_tick
+                    if (scl_high_tick) begin
+                        byte_buf <= {byte_buf[6:0], sda_filtered};
+                        // Did we read the last bit yet?
+                        if (current_bit == 3'd7) begin
+                            state <= TXMT_ACK_NACK;
+                        end else current_bit <= current_bit + 1;
+                    end
+                end
+                TXMT_ACK_NACK: begin : txmt_ack_tick
+                    if (scl_low_tick) sda_ctrl <= will_nack_after_read;
+                    if (scl_high_tick) begin
+                        state <= DONE;
+                        response_data <= byte_buf;
+                    end
+                end
+                // Wait for the current clock cycle to finish before going back to idle.
+                DONE: if (timer == '0) state <= IDLE;
+                default: begin
+                    $error("Entered unreachable state");
+                    state <= IDLE;
+                end
+            endcase
     end
 endmodule

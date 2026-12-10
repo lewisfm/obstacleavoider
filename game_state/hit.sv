@@ -1,6 +1,27 @@
-module hit (
+module hit 
+    import game_params::*;
+(
     input logic is_hit,
+    input logic clk,
+    input logic rst,
+    input logic new_game,
+    output logic [6:0] dmg
 );
+
+    logic [15:0] random_num;
+    rng u_rng (.clk(clk), .rst(rst), .new_game(new_game),.random_num(random_num));
+
+    always_ff @(posedge clk) begin
+        if (rst | new_game) begin
+            dmg <= 7'b0;
+        end
+        if (is_hit) begin
+            dmg <= random_num[6:0];
+        end
+        else begin
+            dmg <= 7'b0;
+        end
+    end
 
 endmodule
 

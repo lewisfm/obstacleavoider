@@ -1,23 +1,25 @@
-module health #(
-    parameter logic [6:0] MAX_HEALTH = 7'd100
-) (
+module health  
+    import game_params::*;
+(
     // Setting to a crazy bit amount so no overflows issues.
-    input logic [13:0] hit_amount,
+    input logic [6:0] hit_amount,
     input logic rst,
     input logic clk,
-    input logic hit,
+    input logic new_game,
     output logic [6:0] health
-)
+);
 
     always_ff @(posedge clk) begin
-        if (rst) begin
+        if (rst | new_game) begin
             health <= MAX_HEALTH;
         end
-        else if (hit) begin
-            if (hit_amount >= health)
+        else if (hit_amount >= 0) begin
+            if (hit_amount >= health) begin
                 health <= '0;
-            else
+            end
+            else begin
                 health <= health - hit_amount[6:0];
+            end
         end
     end
 endmodule
