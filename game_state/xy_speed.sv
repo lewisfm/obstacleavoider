@@ -12,12 +12,33 @@ module xy_speed
     input logic down,
     input logic turbo,
     input logic new_game,
-    output logic [3:0] y_speed,
-    output logic [3:0] x_speed
+    output speed_t y_speed,
+    output speed_t x_speed
 );
 
+    speed_t next_x;
+    speed_t next_y;
 
-    logic [3:0] x_accel, y_accel = 4'b0;
+    always_comb begin
+        next_x = x_speed + (right ? X_ACCEL : 0) 
+                            - (left ? X_ACCEL : 0);
+
+        if (down) begin
+            next_y = y_speed - Y_ACCEL;
+        end
+        else if (turbo) begin
+            next_y = y_speed + TURBO_Y_ACCEL;
+        end
+        else if (up) begin
+            next_y = y_speed + Y_ACCEL;
+        end
+        else begin
+            // Settle to cruise speed.
+            next_y = (y_speed >= CRUISE_Y_SPEED) ? 
+                        y_speed - Y_ACCEL :
+                        y_speed + Y_ACCEL;
+        end
+    end
 
     always_ff @(posedge clk) begin
         if (rst | new_game) begin
@@ -26,39 +47,41 @@ module xy_speed
         end
         // left/up is negative
         else if (frame_tick) begin
-            x_accel <= x_accel + (X_ACCEL_SPEED * (-1 * left)) + 
-                        (X_ACCEL_SPEED * right) + 
-                        (BOOST_X_ACCEL_SPEED * turbo);
-            y_accel <= y_accel + (Y_ACCEL_SPEED * (-1 * up)) + 
-                        (Y_ACCEL_SPEED * (down)) + 
-                        (BOOST_Y_ACCEL_SPEED * turbo);
-            if ((x_speed + x_accel <= MAX_X_SPEED_TURBO && turbo) 
-                || (x_speed + x_accel <= MAX_X_SPEED && 
-                    x_speed + x_accel >= MIN_X_SPEED)) begin
-                x_speed <= x_speed + x_accel;
-            end
-            else if (turbo) begin
-                x_speed <= MAX_X_SPEED_TURBO;
-            end
-            else if (x_speed + x_accel <= MIN_X_SPEED) begin
-                x_speed <= MIN_X_SPEED;
-            end
-            else if (x_speed + x_accel >= MAX_X_SPEED) begin
+
+            if (next_x >= MAX_X_SPEED) begin
                 x_speed <= MAX_X_SPEED;
             end
-            if ((y_speed + y_accel <= MAX_Y_SPEED_TURBO && turbo) 
-                || (y_speed + y_accel <= MAX_Y_SPEED && 
-                    y_speed + y_accel >= MIN_Y_SPEED)) begin
-                y_speed <= y_speed + y_accel;
+            else if (next_x <= MIN_X_SPEED) begin
+                x_speed <= MIN_X_SPEED;
             end
-            else if (turbo) begin
-                y_speed <= MAX_Y_SPEED_TURBO;
+            else begin
+                x_speed <= next_x;
             end
-            else if (x_speed + x_accel <= MIN_Y_SPEED) begin
+
+            if (next_y <= MIN_Y_SPEED) begin
                 y_speed <= MIN_Y_SPEED;
             end
-            else if (y_speed + y_accel >= MAX_Y_SPEED) begin
+            else if (turbo && next_y >= MAX_Y_SPEED_TURBO) begin
+                y_speed <= MAX_Y_SPEED_TURBO;
+            end
+            else if (turbo) begin
+                y_speed <= next_y;
+            end
+            else if (~down & ~up) begin
+                if ((y_speed > CRUISE_Y_SPEED & next_y > CRUISE_Y_SPEED) |
+                    (y_speed < CRUISE_Y_SPEED & next_y < CRUISE_Y_SPEED)) begin
+                    y_speed <= next_y;
+                end
+                else begin
+                    y_speed <= CRUISE_Y_SPEED;
+                end
+            end
+            else if ((y_speed >  MAX_Y_SPEED && next_y < MAX_Y_SPEED) |
+                        (y_speed <= MAX_Y_SPEED && next_y > MAX_Y_SPEED)) begin
                 y_speed <= MAX_Y_SPEED;
+            end
+            else begin
+                y_speed <= next_y;
             end
         end
     end

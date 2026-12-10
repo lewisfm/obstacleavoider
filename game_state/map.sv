@@ -3,7 +3,7 @@ module map (
     input logic rst,
     input logic frame_tick,
     input logic new_game,
-    input logic [2:0] scroll_speed,
+    input logic [3:0] scroll_speed,
     output logic [13:0] curr_y
 );
 
@@ -12,7 +12,7 @@ module map (
             curr_y <= 40;
         end
         else if (frame_tick) begin
-            curr_y <= curr_y + {11'b0, scroll_speed};
+            curr_y <= curr_y + {10'b0, scroll_speed};
         end
     end
 

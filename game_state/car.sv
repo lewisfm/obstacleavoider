@@ -15,17 +15,18 @@ module car
     output logic [3:0] scroll_speed
 );
 
-    logic signed [3:0] x_speed;
+    speed_t x_speed, y_speed;
     logic signed [10:0] next_x;
 
     xy_speed u_xy_speed (.rst(rst), .clk(clk), .frame_tick(frame_tick),
                         .left(left), .right(right), .up(up), .down(down),
-                        .turbo(turbo), .y_speed(scroll_speed), 
+                        .turbo(turbo), .y_speed(y_speed), 
                         .new_game(new_game), .x_speed(x_speed));
 
-    // Sign shenanigans so speed can add signed + unsigned.
+    // Sign shenanigans so steering speed can add signed + unsigned.
     always_comb begin
         next_x = $signed({1'b0, car_x}) + x_speed;
+        scroll_speed = y_speed[3:0];
     end
 
 
@@ -37,9 +38,9 @@ module car
             if (next_x < MIN_X) begin
                 car_x <= MIN_X;
             end
-            else if (next_x > MAX_X - CAR_W)  begin
+            else if (next_x > MAX_X - CAR_W) begin
                 car_x <= MAX_X - CAR_W;
-            end
+            end 
             else begin
                 car_x <= next_x[9:0];
             end 

@@ -23,7 +23,8 @@ module game_logic
 
     logic [6:0] dmg;
     logic [1:0] state_input;
-    logic curr_input = leftInput | rightInput | upInput | downInput | turbo;
+    logic curr_input; 
+    assign curr_input = leftInput | rightInput | upInput | downInput | turbo;
     logic [13:0] curr_y;
     logic new_game;
 

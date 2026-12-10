@@ -1,4 +1,6 @@
 package game_params;
+
+    // Positions
     localparam SCREEN_W = 640;
     localparam MAX_X = 640;
     localparam MIN_X = 0;
@@ -9,19 +11,26 @@ package game_params;
     localparam CAR_Y = 400;
     localparam TRACK_LEN = 16000;
     localparam TOP_Y_DISTANCE_TO_CURR_Y = 440;
+
+    // Health + hit logic
     localparam MAX_HEALTH = 100;
+    localparam HIT_COOLDOWN = 60; 
+
+    // Speed
     localparam MAX_X_SPEED = 3;
-    localparam MIN_X_SPEED = 0;
-    localparam MAX_X_SPEED_TURBO = 6;
+    localparam MIN_X_SPEED = -3;
     localparam MAX_Y_SPEED = 4;
     localparam MIN_Y_SPEED = 0;
     localparam MAX_Y_SPEED_TURBO = 8;
-    localparam X_ACCEL_SPEED = 6;
-    localparam Y_ACCEL_SPEED = 2;
-    localparam BOOST_X_ACCEL_SPEED = 4;
-    localparam BOOST_Y_ACCEL_SPEED = 3;
-    localparam HIT_COOLDOWN = 60; 
-    // Need real setting.
+    localparam CRUISE_Y_SPEED = 2;
+    typedef logic signed [5:0] speed_t;
+    
+    // Acceleration
+    localparam X_ACCEL = 6;
+    localparam Y_ACCEL = 3;
+    localparam TURBO_Y_ACCEL = 6;
+
+    // Need real settings.
     localparam logic [5:0] POTHOLE_W [3] = '{16, 24, 32};
     localparam logic [5:0] POTHOLE_H [3] = '{12, 16, 20};
     localparam CAR_W = 5;
@@ -29,6 +38,7 @@ package game_params;
     localparam MAX_POTHOLES = 16;
 
 
+    // Pothole struct
     typedef struct packed {
         logic        active;
         logic        been_hit;
@@ -37,6 +47,7 @@ package game_params;
         logic [14:0] y;
     } pothole_t;
 
+    // Game states
     typedef enum logic [1:0] {
         start_screen = 2'b00, 
         in_game = 2'b01, 
