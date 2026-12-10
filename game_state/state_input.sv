@@ -1,6 +1,5 @@
-module state_input 
-    import game_params::*;
-(
+import game_params::*;
+module state_input (
     input logic clk,
     input logic rst,
     input logic curr_input,

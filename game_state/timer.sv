@@ -2,7 +2,6 @@ module timer (
     input logic clk,
     input logic frame_tick,
     input logic rst,
-    input logic stop,
     input logic new_game,
     output logic [3:0] minutes,
     output logic [5:0] seconds
@@ -16,7 +15,7 @@ module timer (
             seconds <= 0;
             minutes <= 0;
         end
-        else if (~stop && frame_tick) begin
+        else if (frame_tick) begin
             if (frames == 59) begin
                 frames <= 0;
                 if (seconds == 59) begin

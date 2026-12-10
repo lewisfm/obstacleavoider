@@ -1,5 +1,5 @@
 TODO: 
 Leaderboard,
 way to go back to start,
-potholes,
+potholes (can spawn on each other),
 game_logic,

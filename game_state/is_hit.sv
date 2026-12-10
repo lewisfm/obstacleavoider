@@ -1,23 +1,27 @@
-module is_hit 
-    import game_params::*;
-(
+import game_params::*;
+module is_hit (
     input logic clk,
     input logic rst,
     input logic frame_tick,
     input logic new_game,
     input logic [9:0] car_x,
     input logic [13:0] curr_y,
-    input pothole_t [MAX_POTHOLES - 1:0] pothole_positions,
+    input game_params::pothole_t [MAX_POTHOLES - 1:0] pothole_positions,
     output logic is_hit
 );
 
     // Hit logic
-    function automatic logic hits(pothole_t p, logic [9:0] x, logic [13:0] y);
-        logic [5:0] w = POTHOLE_W[p.size];
-        logic [5:0] h = POTHOLE_H[p.size];
-        logic x_ok = (p.x < x + CAR_W) && (x < p.x + w);
-        logic y_ok = (p.y - h < y + CAR_H) && (y < p.y);
-        return p.active & ~p.been_hit && x_ok && y_ok;
+    function automatic logic hits(game_params::pothole_t p, logic [9:0] x,
+                                     logic [13:0] y);
+        logic [5:0] w;
+        logic [5:0] h;
+        logic x_ok;
+        logic y_ok;
+        h = POTHOLE_H[p.size];
+        w =  POTHOLE_W[p.size];
+        x_ok = (p.x < x + CAR_W) && (x < p.x + w);
+        y_ok = (p.y - h < y + CAR_H) && (y < p.y);
+        hits =  p.active & ~p.been_hit && x_ok && y_ok;
     endfunction
 
     logic [7:0] i_frames;

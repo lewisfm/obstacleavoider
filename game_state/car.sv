@@ -1,7 +1,6 @@
 // y position is map position not car position.
-module car   
-    import game_params::*; 
-(
+import game_params::*;
+module car (
     input logic rst,
     input logic clk,
     input logic new_game,
@@ -15,7 +14,7 @@ module car
     output logic [3:0] scroll_speed
 );
 
-    speed_t x_speed, y_speed;
+    game_params::speed_t x_speed, y_speed;
     logic signed [10:0] next_x;
 
     xy_speed u_xy_speed (.rst(rst), .clk(clk), .frame_tick(frame_tick),

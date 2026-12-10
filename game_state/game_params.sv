@@ -36,6 +36,8 @@ package game_params;
     localparam CAR_W = 5;
     localparam CAR_H = 5;
     localparam MAX_POTHOLES = 16;
+    localparam MIN_Y_DISTANCE_TO_POTHOLES = 40;
+    localparam BOTTOM_Y_DISTANCE_TO_CURR_Y = -40;
 
 
     // Pothole struct

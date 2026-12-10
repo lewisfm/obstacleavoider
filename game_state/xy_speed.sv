@@ -1,7 +1,6 @@
 // y speed is map speed not car speed.
-module xy_speed 
-    import game_params::*; 
-(
+import game_params::*;
+module xy_speed (
     input logic rst,
     input logic clk,
     input logic frame_tick,
@@ -12,12 +11,12 @@ module xy_speed
     input logic down,
     input logic turbo,
     input logic new_game,
-    output speed_t y_speed,
-    output speed_t x_speed
+    output game_params::speed_t y_speed,
+    output game_params::speed_t x_speed
 );
 
-    speed_t next_x;
-    speed_t next_y;
+    game_params::speed_t next_x;
+    game_params::speed_t next_y;
 
     always_comb begin
         if (right && !left) begin

@@ -1,6 +1,5 @@
-module health  
-    import game_params::*;
-(
+import game_params::*;
+module health (
     // Setting to a crazy bit amount so no overflows issues.
     input logic [6:0] hit_amount,
     input logic rst,
