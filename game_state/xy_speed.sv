@@ -12,12 +12,12 @@ module xy_speed
     input logic down,
     input logic turbo,
     input logic new_game,
-    output logic [2:0] y_speed,
-    output logic [2:0] x_speed
+    output logic [3:0] y_speed,
+    output logic [3:0] x_speed
 );
 
 
-    logic [2:0] x_accel, y_accel = 3'b0;
+    logic [3:0] x_accel, y_accel = 4'b0;
 
     always_ff @(posedge clk) begin
         if (rst | new_game) begin

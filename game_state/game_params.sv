@@ -1,12 +1,12 @@
 package game_params;
-    localparam SCREEN_W   = 640;
+    localparam SCREEN_W = 640;
     localparam MAX_X = 640;
     localparam MIN_X = 0;
-    localparam MAX_Y = 16000;
+    localparam MAX_Y = 16120;
+    localparam FINISH_Y = 16000;
     localparam MIN_Y = 0;
     localparam SCREEN_H = 480;
     localparam CAR_Y = 400;
-    localparam MAX_POTHOLES = 16;
     localparam TRACK_LEN = 16000;
     localparam TOP_Y_DISTANCE_TO_CURR_Y = 440;
     localparam MAX_HEALTH = 100;
@@ -20,9 +20,13 @@ package game_params;
     localparam Y_ACCEL_SPEED = 2;
     localparam BOOST_X_ACCEL_SPEED = 4;
     localparam BOOST_Y_ACCEL_SPEED = 3;
-    localparam logic [5:0] POTHOLE_W [3] = '{16, 24, 32};
-    localparam logic [4:0] POTHOLE_H [3] = '{12, 16, 20};
     localparam HIT_COOLDOWN = 60; 
+    // Need real setting.
+    localparam logic [5:0] POTHOLE_W [3] = '{16, 24, 32};
+    localparam logic [5:0] POTHOLE_H [3] = '{12, 16, 20};
+    localparam CAR_W = 5;
+    localparam CAR_H = 5;
+    localparam MAX_POTHOLES = 16;
 
 
     typedef struct packed {
@@ -41,3 +45,4 @@ package game_params;
     } game_states;
 
 endpackage
+

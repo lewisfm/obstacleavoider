@@ -41,12 +41,12 @@ module game_logic
                 .right(right), .up(up),  .down(down), .turbo(turbo), 
                 .car_x(car_x), .new_game(new_game), .scroll_speed(scroll_speed));
     health u_health(.hit_amount(dmg), .rst(rst), .clk(clk), .health(health),
-                    .new_game(new_game));
+                    .frame_tick(frame_tick), .new_game(new_game));
     is_hit u_is_hit(.clk(clk), .rst(rst), .frame_tick(frame_tick), 
                     .car_x(car_x), .curr_y(curr_y), .new_game(new_game),
                     .pothole_positions(pothole_positions), .is_hit(is_hit));
     hit u_hit(.is_hit(is_hit), .clk(clk), .rst(rst), .new_game(new_game), 
-                .dmg(dmg));  
+                .frame_tick(frame_tick), .dmg(dmg));  
     timer u_timer(.clk(clk), .frame_tick(frame_tick), .rst(rst),
                     .new_game(new_game), .stop(game_state[1]),
                     .minutes(minutes), .seconds(seconds));

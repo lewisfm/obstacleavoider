@@ -4,7 +4,7 @@ module state_input
     input logic clk,
     input logic rst,
     input logic curr_input,
-    input logic y_position,
+    input logic [13:0] y_position,
     input logic new_game,
     input logic [6:0] health,
     output logic [1:0] state_input
@@ -14,7 +14,7 @@ module state_input
         if (rst | new_game) begin
             state_input <= 2'b00;
         end
-        else if (y_position >= MAX_Y - 1) begin
+        else if (y_position >= FINISH_Y) begin
             state_input <= 2'b11;
         end
         else if (health <= 0) begin
