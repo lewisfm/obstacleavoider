@@ -20,8 +20,21 @@ module xy_speed
     speed_t next_y;
 
     always_comb begin
-        next_x = x_speed + (right ? X_ACCEL : 0) 
-                            - (left ? X_ACCEL : 0);
+        if (right && !left) begin
+            next_x = x_speed + X_ACCEL;
+        end
+        else if (left && !right) begin
+            next_x = x_speed - X_ACCEL;
+        end
+        else if (x_speed > 0) begin
+            next_x = (x_speed > X_ACCEL) ? x_speed - X_ACCEL : 0;
+        end
+        else if (x_speed < 0) begin
+            next_x = (x_speed < -X_ACCEL) ? x_speed + X_ACCEL : 0;
+        end
+        else begin
+            next_x = 0;
+        end
 
         if (down) begin
             next_y = y_speed - Y_ACCEL;
@@ -30,7 +43,9 @@ module xy_speed
             next_y = y_speed + TURBO_Y_ACCEL;
         end
         else if (up) begin
-            next_y = y_speed + Y_ACCEL;
+            next_y = (y_speed > MAX_Y_SPEED) ? 
+                        y_speed - Y_ACCEL : 
+                        y_speed + Y_ACCEL;
         end
         else begin
             // Settle to cruise speed.

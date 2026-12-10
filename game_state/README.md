@@ -1,3 +1,5 @@
-state of the game:
-    leaderboard
-    wire constants
+TODO: 
+Leaderboard,
+way to go back to start,
+potholes,
+game_logic,
