@@ -5,16 +5,35 @@ module potholes (
     input logic frame_tick,
     input logic new_game,
     input logic [13:0] curr_y,
-    output logic [MAX_POTHOLES-1:0][POTHOLE_BITS-1:0] pothole_positions
+    output pothole_t pothole_positions
 );
 
-    logic [15:0] random_num;
+    logic [49:0] random_num;
     
     logic [13:0] dist_since_last_pothole, last_pothole_y;
     game_params::pothole_t p;
 
     rng u_rng(.clk(clk), .rst(rst), 
                 .new_game(new_game), .random_num(random_num));
+
+    logic [3:0][9:0] xs;
+    logic [3:0][1:0] sizes;
+    logic [3:0][1:0] jitter;
+
+    logic [15:0] cols;
+
+    always_comb begin
+        sizes[0] = random_num[40:39];
+        sizes[1] = random_num[42:41];
+        sizes[2] = random_num[44:43];
+        sizes[3] = random_num[46:45];
+        jitter[0] = random_num[38:37];
+        jitter[1] = random_num[36:35];
+        jitter[2] = random_num[34:33];
+        jitter[3] = random_num[32:31];
+        cols = random_num[15:0] & random_num[31:16] & random_num[46:31];
+    end
+
 
     always_ff @(posedge clk) begin
         // Restart logic
@@ -33,45 +52,40 @@ module potholes (
                 dist_since_last_pothole >= MIN_Y_DISTANCE_TO_POTHOLES 
                 & (random_num[5:2] == 3'b111)) begin
             int count;
-            logic placed;
+            int num_placed;
             count = 0;
-            for (int i = 0; i < 3; i += 1) begin
+            num_placed = 0;
+            for (int i = 0; i < 16; i += 1) begin
+                logic placed;
                 placed = 0;
-                for (int y = 0; y < MAX_POTHOLES; y += 1) begin
+                if (cols[i] && num_placed <= random_num[1:0]) begin
+                    for (int y = 0; y < MAX_POTHOLES; y += 1) begin
                         p = pothole_positions[y];
-                        if (i < random_num[1:0] && ~placed && y >= count
-                                && ~p.active) begin
+                        if (~placed && y >= count && ~p.active) begin
                             p.active = 1;
                             p.been_hit = 0;
                             // Pothole size
-                            if (random_num[1:0] == 3) begin
+                            if (sizes[num_placed] == 3) begin
                                 p.size = 2;
                             end
                             else begin
-                                p.size = random_num[1:0];
+                                p.size = sizes[num_placed];
                             end
                             // Pothole x
-                            if (random_num[9:0] >= MAX_X - POTHOLE_W2) begin
-                                if (random_num[9:0] <= MAX_X) begin
-                                    p.x = 0;
-                                end
-                                else begin
-                                    p.x = random_num[9:0] - MAX_X;
-                                end
-                            end
-                            else begin
-                                p.x = random_num[9:0];
-                            end
+                            p.x = i * 40 + jitter[num_placed];
+                            // Pothole y
                             p.y = curr_y + TOP_Y_DISTANCE_TO_CURR_Y + POTHOLE_H2;
                             dist_since_last_pothole <= 0;
                             last_pothole_y <= curr_y + TOP_Y_DISTANCE_TO_CURR_Y;
                             pothole_positions[y] <= p;
                             placed = 1;
                             count = y + 1;
+                            num_placed = num_placed + 1;
                         end
                     end
                 end
             end
+        end
         // Distance update
         else if (frame_tick) begin
             dist_since_last_pothole <= curr_y + TOP_Y_DISTANCE_TO_CURR_Y 

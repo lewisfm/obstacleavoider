@@ -12,6 +12,9 @@ package game_params;
     localparam TRACK_LEN = 16000;
     localparam TOP_Y_DISTANCE_TO_CURR_Y = 440;
 
+
+    localparam END_DELAY = 120;
+
     // Health + hit logic
     localparam MAX_HEALTH = 100;
     localparam HIT_COOLDOWN = 60; 
@@ -47,12 +50,20 @@ package game_params;
 
     // Pothole struct
     typedef struct packed {
-        logic        active;
-        logic        been_hit;
-        logic [1:0]  size;
-        logic [9:0]  x;
+        logic active;
+        logic been_hit;
+        logic [1:0] size;
+        logic [9:0] x;
         logic [14:0] y;
     } pothole_t;
+
+    // Screen pothole struct
+    typedef struct packed {
+        logic active;
+        logic [1:0] size;
+        logic [9:0] x;
+        logic signed [10:0] y;
+    } pothole_screen_t;
 
     // Game states
     typedef enum logic [1:0] {
