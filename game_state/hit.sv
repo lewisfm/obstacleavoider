@@ -7,7 +7,7 @@ module hit (
     output logic [6:0] dmg
 );
 
-    logic [15:0] random_num;
+    logic [46:0] random_num;
     rng u_rng (.clk(clk), .rst(rst), .new_game(new_game), 
                 .random_num(random_num));
 
