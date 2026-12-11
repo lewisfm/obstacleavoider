@@ -4,7 +4,8 @@ module vga(
     output logic VSYNC,
     output logic [9:0] COLcounter,
     output logic [9:0] ROWcounter,
-    output logic Video
+    output logic Video,
+    output logic frame_tick
 );
 logic Hstatus;
 logic Vstatus;
@@ -13,8 +14,9 @@ always @(posedge clk) begin
     COLcounter <= COLcounter + 1'd1;
     if (COLcounter == 10'd799) begin
         COLcounter <= 10'd0;
-        if (ROWcounter == 10'd524) 
+        if (ROWcounter == 10'd524) begin
             ROWcounter <= 10'd0;
+        end
         else
             ROWcounter <= ROWcounter + 10'd1;
     end else begin
@@ -30,6 +32,9 @@ always @(posedge clk) begin
     else begin
         Vstatus <= 1;
     end 
+    if (ROWcounter == 10'd480) begin
+        frame_tick <= frame_tick + 1;
+    end
 end
 assign HSYNC = Hstatus;
 assign VSYNC = Vstatus;
