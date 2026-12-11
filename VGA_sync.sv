@@ -32,10 +32,9 @@ always @(posedge clk) begin
     else begin
         Vstatus <= 1;
     end 
-    if (ROWcounter == 10'd480) begin
-        frame_tick <= frame_tick + 1;
-    end
+
 end
+assign frame_tick = (COLcounter == 0) && (ROWcounter == 480);
 assign HSYNC = Hstatus;
 assign VSYNC = Vstatus;
 assign Video = (COLcounter < 10'd640) && (ROWcounter < 10'd480);
