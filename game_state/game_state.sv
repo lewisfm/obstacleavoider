@@ -2,7 +2,6 @@
 // 01 is in_game, 10 is lose_game, 11 is win_game.
 import game_params::*;
 module game_state (
-    // 00 is no input, 01 is start, 10 is death, 11 is win
     input logic dead,
     input logic finished,
     input logic pressed,

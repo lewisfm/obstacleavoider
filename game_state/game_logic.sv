@@ -9,11 +9,11 @@ module game_logic (
     input logic downInput,
     input logic turbo,
     input logic frame_tick,
-    output game_params::pothole_screen_t pothole_positions,
+    output game_params::pothole_screen_t [MAX_POTHOLES - 1:0] pothole_positions,
     output logic [1:0] game_state,
     output logic [3:0] minutes,
     output logic [5:0] seconds,
-    output logic [9:0] curr_x,
+    output logic [9:0] car_x,
     output logic [3:0] scroll_speed,
     output logic [6:0] health
 );
@@ -44,11 +44,11 @@ module game_logic (
                         .new_game(new_game), .pothole_positions(pothole_positions_w));
     car u_car(.clk(clk), .rst(rst), .frame_tick(game_tick), .left(leftInput),
                 .right(rightInput), .up(upInput),  .down(downInput), .turbo(turbo), 
-                .car_x(curr_x), .new_game(new_game), .scroll_speed(scroll_speed));
+                .car_x(car_x), .new_game(new_game), .scroll_speed(scroll_speed));
     health u_health(.hit_amount(dmg), .rst(rst), .clk(clk), .health(health),
                     .frame_tick(game_tick), .new_game(new_game));
     is_hit u_is_hit(.clk(clk), .rst(rst), .frame_tick(game_tick), 
-                    .car_x(curr_x), .curr_y(curr_y), .new_game(new_game),
+                    .car_x(car_x), .curr_y(curr_y), .new_game(new_game),
                     .pothole_positions(pothole_positions_w), .is_hit(is_hit));
     hit u_hit(.is_hit(is_hit), .clk(clk), .rst(rst), .new_game(new_game), 
                 .frame_tick(game_tick), .dmg(dmg));  

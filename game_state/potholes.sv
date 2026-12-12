@@ -7,7 +7,7 @@ module potholes (
     input logic frame_tick,
     input logic new_game,
     input logic [13:0] curr_y,
-    output pothole_t pothole_positions
+    output pothole_t [MAX_POTHOLES - 1:0] pothole_positions
 );
 
     logic [49:0] random_num;
@@ -57,7 +57,7 @@ module potholes (
         else if (frame_tick &
                 dist_since_last_pothole >= MIN_Y_DISTANCE_TO_POTHOLES 
                 // Choose a random number so there is an average jitter of
-                // 8 frames after being a far enough distance from last
+                // 16 frames after being a far enough distance from last
                 // spawn, so y positions aren't deterministc.
                 & (random_num[5:2] == 3'b111)) begin
             int count;

@@ -1,5 +1,6 @@
 // Calculates if the car hit a pothole each frame. Returns one bit signal 
-// yes/no. There are 2 seconds of i-frames after being hit/
+// yes/no. There are HIT_COOLDOWN (game_params.sv) second of i-frames after 
+// being hit.
 import game_params::*;
 module is_hit (
     input logic clk,
