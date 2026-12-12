@@ -1,6 +1,6 @@
+// Calculates current health each car cycle.
 import game_params::*;
 module health (
-    // Setting to a crazy bit amount so no overflows issues.
     input logic [6:0] hit_amount,
     input logic rst,
     input logic frame_tick,

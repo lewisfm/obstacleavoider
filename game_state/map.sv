@@ -1,3 +1,5 @@
+// Logic to get current world y. Returns 14 bit bus containing world y coord
+// of car.
 module map (
     input logic clk,
     input logic rst,

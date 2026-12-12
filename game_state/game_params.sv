@@ -12,7 +12,7 @@ package game_params;
     localparam TRACK_LEN = 16000;
     localparam TOP_Y_DISTANCE_TO_CURR_Y = 440;
 
-
+    // Delay before user can exit game over/win screen.
     localparam END_DELAY = 120;
 
     // Health + hit logic

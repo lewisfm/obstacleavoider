@@ -1,3 +1,5 @@
+// Game state logic, returns 2 wires game_state, 00 is start_screen,
+// 01 is in_game, 10 is lose_game, 11 is win_game.
 import game_params::*;
 module game_state (
     // 00 is no input, 01 is start, 10 is death, 11 is win
@@ -15,6 +17,8 @@ module game_state (
 
     logic [7:0] counter;
 
+
+    // current state logic.
     always_ff @(posedge clk) begin
         if (rst) begin
             current_state <= start_screen;
@@ -22,6 +26,7 @@ module game_state (
         end
         else if (frame_tick) begin
             current_state <= next_state;
+            // Delay before you can go back to start screen.
             if (current_state == win_game || current_state == lose_game) begin
                 if (counter < END_DELAY) begin
                     counter <= counter + 1;
@@ -33,6 +38,7 @@ module game_state (
         end
     end
     
+    // next state logic.
     always_comb begin
         case (current_state)
             start_screen: next_state = pressed ? in_game : start_screen;

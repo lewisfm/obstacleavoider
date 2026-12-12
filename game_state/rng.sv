@@ -1,3 +1,4 @@
+// Random number generator using LFSR, returns a 50 bit bus.
 module rng (
     input logic clk,
     input logic rst,

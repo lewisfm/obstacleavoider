@@ -1,3 +1,4 @@
+// Calculates hit damage each frame. 
 module hit (
     input logic is_hit,
     input logic clk,

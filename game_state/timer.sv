@@ -1,3 +1,4 @@
+// Generates current minutes and seconds for a run.
 module timer (
     input logic clk,
     input logic frame_tick,

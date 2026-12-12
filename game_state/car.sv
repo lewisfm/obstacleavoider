@@ -1,4 +1,4 @@
-// y position is map position not car position.
+// generates car x position and y speed, or map scroll speed.
 import game_params::*;
 module car (
     input logic rst,

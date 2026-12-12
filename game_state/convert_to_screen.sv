@@ -1,3 +1,4 @@
+// Converts pothole y position, which iw world y, into screen y.
 import game_params::*;
 module convert_to_screen (
     input game_params::pothole_t pothole_positions_w,
