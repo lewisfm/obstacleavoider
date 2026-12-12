@@ -55,4 +55,11 @@ module game_logic (
     timer u_timer(.clk(clk), .frame_tick(game_tick), .rst(rst),
                     .new_game(new_game), .minutes(minutes), .seconds(seconds));
 
+    
+    // Leaderboard component
+    keyboard u_keyboard();
+    leaderboard u_leaderboard();
+
+    
+
 endmodule

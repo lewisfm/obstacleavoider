@@ -47,6 +47,11 @@ package game_params;
     localparam BOTTOM_Y_DISTANCE_TO_CURR_Y = -40;
     localparam POTHOLE_BITS = 29;
 
+    // Keyboard params.
+    localparam ENTER_LOCATION = 27;
+    localparam KEYBOARD_ROWS = 4;
+    localparam KEYBOARD_COLS = 7;
+
 
     // Pothole struct
     typedef struct packed {
