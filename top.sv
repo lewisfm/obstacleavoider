@@ -9,6 +9,10 @@ module top (
     localparam INPUT = 2'b01;
 
     logic sda_low, sda_in, scl_low;
+    // SB_IO has many ports don't matter for us.
+    `pragma diagnostic push
+    `pragma diagnostic ignore="-Wunconnected-input-port"
+    `pragma diagnostic ignore="-Wunconnected-output-port"
     SB_IO #(.PIN_TYPE({TRISTATE, INPUT}), .PULLUP(1'b1)) sda_io (
         .PACKAGE_PIN      (sda),
         .OUTPUT_ENABLE    (sda_low),
@@ -16,10 +20,11 @@ module top (
         .D_IN_0           (sda_in)
     );
     SB_IO #(.PIN_TYPE({TRISTATE, INPUT}), .PULLUP(1'b1)) scl_io (
-        .PACKAGE_PIN      (sda),
+        .PACKAGE_PIN      (scl),
         .OUTPUT_ENABLE    (scl_low),
         .D_OUT_0          (1'b0)
     );
+    `pragma diagnostic pop
 
 
     // Input game sate wires. I need these input wires to be wired.
