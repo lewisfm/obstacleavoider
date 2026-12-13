@@ -56,7 +56,8 @@ module game_logic (
                                 .finished(finished), .new_game(new_game));
     game_state u_game_state(.pressed(pressed), .finished(finished), .dead(dead),
                             .clk(clk), .rst(rst), .frame_tick(frame_tick),
-                            .new_game(new_game), .game_state(game_state));
+                            .new_game(new_game), .game_state(game_state),
+                            .enter(enter));
     map u_map(.clk(clk), .rst(rst), .frame_tick(game_tick), .new_game(new_game),
                 .scroll_speed(scroll_speed), .curr_y(curr_y));
     potholes u_potholes(.clk(clk), .rst(rst), .frame_tick(game_tick), .curr_y(curr_y),

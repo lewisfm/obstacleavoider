@@ -1,5 +1,7 @@
 // Game state logic, returns 2 wires game_state, 00 is start_screen,
 // 01 is in_game, 10 is lose_game, 11 is win_game.
+// KNOWN BUG: if a player holds a button for 2 seconds on lose screen
+// they can skip start screen.
 import game_params::*;
 module game_state (
     input logic dead,
@@ -8,6 +10,7 @@ module game_state (
     input logic clk,
     input logic rst,
     input logic frame_tick,
+    input logic enter,
     output logic new_game,
     output game_states game_state
 );
@@ -44,7 +47,7 @@ module game_state (
             in_game: next_state = dead ? lose_game :
                                     (finished ? win_game  : in_game);
             lose_game,
-            win_game: next_state = (counter >= END_DELAY && pressed) ?
+            win_game: next_state = (counter >= END_DELAY && pressed && enter) ?
                                         start_screen :
                                         current_state;
             default: next_state = current_state;
