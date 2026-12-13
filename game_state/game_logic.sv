@@ -46,7 +46,8 @@ module game_logic (
 
     logic [MAX_POTHOLES-1:0][POTHOLE_BITS-1:0] pothole_positions_w;
 
-    convert_to_screen u_convert_to_screen (.curr_y(curr_y),
+    convert_to_screen u_convert_to_screen (.clk(clk), .rst(rst), .new_game(new_game),
+                                            .curr_y(curr_y), .frame_tick(frame_tick),
                                             .pothole_positions_w(pothole_positions_w),
                                             .pothole_positions(pothole_positions));
     state_input u_state_input (.clk(clk), .rst(rst), .y_position(curr_y),
