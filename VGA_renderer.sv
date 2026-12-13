@@ -288,15 +288,16 @@ endfunction
 
 
 function automatic color_t playing_potholes(input color_t prev_color);
+    import game_params::*;
 
     for (int i = 0; i < POTHOLES; i++) begin
 
         if (
             potholes[i].active &&
             pixel.x >= potholes[i].x &&
-            pixel.x < potholes[i].x + potholes[i].size &&
+            pixel.x < potholes[i].x + ((potholes[i].size == 0) ? POTHOLE_H0 : (potholes[i].size == 1) ? POTHOLE_H1 : POTHOLE_H2) &&
             pixel.y >= potholes[i].y &&
-            pixel.y < potholes[i].y + potholes[i].size
+            pixel.y < potholes[i].y + ((potholes[i].size == 0) ? POTHOLE_W0 : (potholes[i].size == 1) ? POTHOLE_W1 : POTHOLE_W2)
         ) begin
             return BROWN;
         end
