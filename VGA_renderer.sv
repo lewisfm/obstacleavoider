@@ -60,90 +60,49 @@ localparam int SCREEN_HEIGHT = 640;
 localparam int MAX_SPRITE_PIXELS = 12800;
 localparam int MAX_PALETTE_COLORS = 7;
 
-// Letter sprites
-
-logic sprite_A [0:399];
-logic sprite_B [0:399];
-logic sprite_C [0:399];
-logic sprite_D [0:399];
-logic sprite_E [0:399];
-logic sprite_F [0:399];
-logic sprite_G [0:399];
-logic sprite_H [0:399];
-logic sprite_I [0:399];
-logic sprite_J [0:399];
-logic sprite_K [0:399];
-logic sprite_L [0:399];
-logic sprite_M [0:399];
-logic sprite_N [0:399];
-logic sprite_O [0:399];
-logic sprite_P [0:399];
-logic sprite_Q [0:399];
-logic sprite_R [0:399];
-logic sprite_S [0:399];
-logic sprite_T [0:399];
-logic sprite_U [0:399];
-logic sprite_V [0:399];
-logic sprite_W [0:399];
-logic sprite_X [0:399];
-logic sprite_Y [0:399];
-logic sprite_Z [0:399];
-
-// number sprites
-logic sprite_0 [0:399];
-logic sprite_1 [0:399];
-logic sprite_2 [0:399];
-logic sprite_3 [0:399];
-logic sprite_4 [0:399];
-logic sprite_5 [0:399];
-logic sprite_6 [0:399];
-logic sprite_7 [0:399];
-logic sprite_8 [0:399];
-logic sprite_9 [0:399];
-// colon sprite
-logic sprite_colon[0:399];
-
-
+// letter array
+logic letter [0:26][0:399];
+// number array
+logic number [0:9][0:399];
 initial begin
-    $readmemb("sprites/letters/A.mem", sprite_A);
-    $readmemb("sprites/letters/B.mem", sprite_B);
-    $readmemb("sprites/letters/C.mem", sprite_C);
-    $readmemb("sprites/letters/D.mem", sprite_D);
-    $readmemb("sprites/letters/E.mem", sprite_E);
-    $readmemb("sprites/letters/F.mem", sprite_F);
-    $readmemb("sprites/letters/G.mem", sprite_G);
-    $readmemb("sprites/letters/H.mem", sprite_H);
-    $readmemb("sprites/letters/I.mem", sprite_I);
-    $readmemb("sprites/letters/J.mem", sprite_J);
-    $readmemb("sprites/letters/K.mem", sprite_K);
-    $readmemb("sprites/letters/L.mem", sprite_L);
-    $readmemb("sprites/letters/M.mem", sprite_M);
-    $readmemb("sprites/letters/N.mem", sprite_N);
-    $readmemb("sprites/letters/O.mem", sprite_O);
-    $readmemb("sprites/letters/P.mem", sprite_P);
-    $readmemb("sprites/letters/Q.mem", sprite_Q);
-    $readmemb("sprites/letters/R.mem", sprite_R);
-    $readmemb("sprites/letters/S.mem", sprite_S);
-    $readmemb("sprites/letters/T.mem", sprite_T);
-    $readmemb("sprites/letters/U.mem", sprite_U);
-    $readmemb("sprites/letters/V.mem", sprite_V);
-    $readmemb("sprites/letters/W.mem", sprite_W);
-    $readmemb("sprites/letters/X.mem", sprite_X);
-    $readmemb("sprites/letters/Y.mem", sprite_Y);
-    $readmemb("sprites/letters/Z.mem", sprite_Z);
-    $readmemb("sprites/Numbers/0.mem", sprite_0);
-    $readmemb("sprites/Numbers/1.mem", sprite_1);
-    $readmemb("sprites/Numbers/2.mem", sprite_2);
-    $readmemb("sprites/Numbers/3.mem", sprite_3);
-    $readmemb("sprites/Numbers/4.mem", sprite_4);
-    $readmemb("sprites/Numbers/5.mem", sprite_5);
-    $readmemb("sprites/Numbers/6.mem", sprite_6);
-    $readmemb("sprites/Numbers/7.mem", sprite_7);
-    $readmemb("sprites/Numbers/8.mem", sprite_8);
-    $readmemb("sprites/Numbers/9.mem", sprite_9);
-    $readmemb("sprites/Numbers/colon.mem", sprite_colon);
+    $readmemb("sprites/Numbers/colon.mem", letter[0]);
+    $readmemb("sprites/letters/A.mem", letter[1]);
+    $readmemb("sprites/letters/B.mem", letter[2]);
+    $readmemb("sprites/letters/C.mem", letter[3]);
+    $readmemb("sprites/letters/D.mem", letter[4]);
+    $readmemb("sprites/letters/E.mem", letter[5]);
+    $readmemb("sprites/letters/F.mem", letter[6]);
+    $readmemb("sprites/letters/G.mem", letter[7]);
+    $readmemb("sprites/letters/H.mem", letter[8]);
+    $readmemb("sprites/letters/I.mem", letter[9]);
+    $readmemb("sprites/letters/J.mem", letter[10]);
+    $readmemb("sprites/letters/K.mem", letter[11]);
+    $readmemb("sprites/letters/L.mem", letter[12]);
+    $readmemb("sprites/letters/M.mem", letter[13]);
+    $readmemb("sprites/letters/N.mem", letter[14]);
+    $readmemb("sprites/letters/O.mem", letter[15]);
+    $readmemb("sprites/letters/P.mem", letter[16]);
+    $readmemb("sprites/letters/Q.mem", letter[17]);
+    $readmemb("sprites/letters/R.mem", letter[18]);
+    $readmemb("sprites/letters/S.mem", letter[19]);
+    $readmemb("sprites/letters/T.mem", letter[20]);
+    $readmemb("sprites/letters/U.mem", letter[21]);
+    $readmemb("sprites/letters/V.mem", letter[22]);
+    $readmemb("sprites/letters/W.mem", letter[23]);
+    $readmemb("sprites/letters/X.mem", letter[24]);
+    $readmemb("sprites/letters/Y.mem", letter[25]);
+    $readmemb("sprites/letters/Z.mem", letter[26]);
+    $readmemb("sprites/Numbers/0.mem", number[0]);
+    $readmemb("sprites/Numbers/1.mem", number[1]);
+    $readmemb("sprites/Numbers/2.mem", number[2]);
+    $readmemb("sprites/Numbers/3.mem", number[3]);
+    $readmemb("sprites/Numbers/4.mem", number[4]);
+    $readmemb("sprites/Numbers/5.mem", number[5]);
+    $readmemb("sprites/Numbers/6.mem", number[6]);
+    $readmemb("sprites/Numbers/7.mem", number[7]);
+    $readmemb("sprites/Numbers/8.mem", number[8]);
+    $readmemb("sprites/Numbers/9.mem", number[9]);
 end
-
 // Car sprite
 localparam int CAR_WIDTH  = 80;
 localparam int CAR_HEIGHT = 160;
@@ -259,11 +218,11 @@ function automatic color_t menu_text(input color_t prev_color);
 
     color = prev_color;
 
-    color = render_letter(color, PINK, 100, 100, sprite_S);
-    color = render_letter(color, PINK, 120, 100, sprite_T);
-    color = render_letter(color, PINK, 140, 100, sprite_A);
-    color = render_letter(color, PINK, 160, 100, sprite_R);
-    color = render_letter(color, PINK, 180, 100, sprite_T);
+    color = render_letter(color, PINK, 100, 100, letter[19]);
+    color = render_letter(color, PINK, 120, 100, letter[20]);
+    color = render_letter(color, PINK, 140, 100, letter[1]);
+    color = render_letter(color, PINK, 160, 100, letter[18]);
+    color = render_letter(color, PINK, 180, 100, letter[20]);
 
     return color;
 
@@ -336,50 +295,32 @@ endfunction
 
 function automatic color_t playing_stats(input color_t prev_color);
  color_t color;
+    color = prev_color;
     if (pixel.y > 500)
         return BLACK;
     else
         // minutes
         if (minutes > 9)
-            color = render_letter(prev_color, WHITE,190, 550, sprite_1);
+            color = render_letter(prev_color, WHITE,190, 550, number[1]);
         else
-            color = render_letter(prev_color, WHITE, 190, 550, sprite_0);
+            color = render_letter(prev_color, WHITE, 190, 550, number[0]);
         // colon
-        color = render_letter(prev_color, WHITE,210 ,550 , sprite_colon);
+        color = render_letter(prev_color, WHITE,210 ,550 , letter[0]);
         // seconds
         if (seconds > 49)
-            color = render_letter(prev_color, WHITE,230 ,550 , sprite_5);
+            color = render_letter(prev_color, WHITE,230 ,550 , number[5]);
         else if (seconds > 39)
-            color = render_letter(prev_color, WHITE,230 ,550 , sprite_4);
+            color = render_letter(prev_color, WHITE,230 ,550 , number[4]);
         else if (seconds > 19)
-            color = render_letter(prev_color, WHITE,230 ,550 , sprite_3);
+            color = render_letter(prev_color, WHITE,230 ,550 , number[3]);
         else if (seconds > 10)
-            color = render_letter(prev_color, WHITE,230 ,550 , sprite_2);
+            color = render_letter(prev_color, WHITE,230 ,550 , number[2]);
         else if (seconds > 9)
-            color = render_letter(prev_color, WHITE,230 ,550 , sprite_1);
+            color = render_letter(prev_color, WHITE,230 ,550 , number[1]);
         else
-            color = render_letter(prev_color, WHITE,230 ,550 , sprite_0);
-        if (((seconds - 9) % 10) == 0)
-            color = render_letter(prev_color, WHITE,250 ,550 , sprite_9);
-        else if (((seconds - 8) % 10) == 0)
-            color = render_letter(prev_color, WHITE,250 ,550 , sprite_8);
-        else if (((seconds - 7) % 10) == 0)
-            color = render_letter(prev_color, WHITE,250 ,550 , sprite_7);
-        else if (((seconds - 6) % 10) == 0)
-            color = render_letter(prev_color, WHITE,250 ,550 , sprite_6);
-        else if (((seconds - 5) % 10) == 0)
-            color = render_letter(prev_color, WHITE,250 ,550 , sprite_5);
-        else if (((seconds - 4) % 10) == 0)
-            color = render_letter(prev_color, WHITE,250 ,550 , sprite_4);
-        else if (((seconds - 3) % 10) == 0)
-            color = render_letter(prev_color, WHITE,250 ,550 , sprite_3);
-        else if (((seconds - 2) % 10) == 0)
-            color = render_letter(prev_color, WHITE,250 ,550 , sprite_2);
-        else if (((seconds - 1) % 10) == 0)
-            color = render_letter(prev_color, WHITE,250 ,550 , sprite_1);
-        else
-            color = render_letter(prev_color, WHITE,250 ,550 , sprite_0);
-        
+            color = render_letter(prev_color, WHITE,230 ,550 , number[0]);
+
+        color = render_letter(prev_color, WHITE,250 ,550 , number[seconds % 10]);
     return color;
 
 endfunction
@@ -405,7 +346,7 @@ endfunction
 
 
 function automatic color_t leaderboard_text(input color_t prev_color);
-
+    if 
     return prev_color;
 endfunction
 
@@ -431,16 +372,17 @@ endfunction
 
 function automatic color_t gameover_text(input color_t prev_color);
     color_t color;
-    
-    color = render_letter(prev_color, WHITE, 150, 300, sprite_G);
-    color = render_letter(prev_color, WHITE, 170, 300, sprite_A);
-    color = render_letter(prev_color, WHITE, 190, 300, sprite_M);
-    color = render_letter(prev_color, WHITE, 210, 300, sprite_E);
+    color = prev_color;
+    // game over
+    color = render_letter(prev_color, WHITE, 150, 300, letter[7]);
+    color = render_letter(prev_color, WHITE, 170, 300, letter[1]);
+    color = render_letter(prev_color, WHITE, 190, 300, letter[13]);
+    color = render_letter(prev_color, WHITE, 210, 300, letter[5]);
     // 20 pixel space inbetween words
-    color = render_letter(prev_color, WHITE, 250, 300, sprite_O);
-    color = render_letter(prev_color, WHITE, 270, 300, sprite_V);
-    color = render_letter(prev_color, WHITE, 290, 300, sprite_E);
-    color = render_letter(prev_color, WHITE, 310, 300, sprite_R);
+    color = render_letter(prev_color, WHITE, 250, 300, letter[15]);
+    color = render_letter(prev_color, WHITE, 270, 300, letter[22]);
+    color = render_letter(prev_color, WHITE, 290, 300, letter[5]);
+    color = render_letter(prev_color, WHITE, 310, 300, letter[18]);
     return color;
 endfunction
 
