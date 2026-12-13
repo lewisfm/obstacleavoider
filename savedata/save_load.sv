@@ -82,11 +82,11 @@ package savedata;
     // Save data which is used when loading fails.
     localparam savedata_t EMPTY_DATA = {
         {
-            {name("THE"), 10'd123},
-            {name("EEPROM"), 10'd456},
-            {name("IS"), 10'd789},
-            {name("MISSNG"), 10'd999},
-            {name("PLSFIX"), 10'd000}
+            {name("THE"), 10'd1},
+            {name("EEPROM"), 10'd2},
+            {name("IS"), 10'd3},
+            {name("MISSNG"), 10'd4},
+            {name("PLSFIX"), 10'd5}
         },
         8'b0
     };

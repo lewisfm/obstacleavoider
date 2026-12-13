@@ -23,7 +23,7 @@ module game_logic (
     output logic [2:0] cursor_col,
     output logic [0:5][4:0] name,
     output logic enter,
-    output logic [0:4][39:0] current_save_data
+    output savedata::score_t [0:4] current_save_data
 );
 
     logic [6:0] dmg;
