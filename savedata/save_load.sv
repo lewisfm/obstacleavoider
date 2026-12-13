@@ -97,8 +97,12 @@ module save_load (
     input logic reset,
 
     // I2C bus.
-    inout  wire sda,
-    output wire scl,
+    /// Data line input.
+    input  wire  sda_in,
+    /// Data line control.
+    output logic sda_low,
+    /// Clock line control.
+    output logic scl_low,
 
     // Module control.
     input savedata::savedata_t save_data,
@@ -146,8 +150,9 @@ module save_load (
     i2c_controller i2cc (
         .clk          (clk),
         .reset        (reset),
-        .sda          (sda),
-        .scl          (scl),
+        .sda_in       (sda_in),
+        .sda_low      (sda_low),
+        .scl_low      (scl_low),
         .ready        (i2c_ready),
         .command      (command),
         .command_data (command_data),
@@ -262,9 +267,9 @@ module save_load (
                         if (index == NSAVEDATA) saving <= '0;
                     end
                     TR_FAULT: begin
-                        saving  <= '0;
+                        saving <= '0;
                         loading <= '0;
-                        state   <= TR_IDLE;  // Try to recover.
+                        state <= TR_IDLE;  // Try to recover.
                         command <= i2c::CMD_STOP;
                         command_send <= '1;
                     end

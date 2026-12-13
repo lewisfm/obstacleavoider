@@ -13,11 +13,27 @@ module i2c_controller_tb;
     // tri1 defaults to 1 when not driven to match the pullup on SDA.
     tri1 sda, scl;
 
-    logic ready, command_nack = '0, command_send = '0, response_nack;
+    logic ready, command_nack = '0, command_send = '0, response_nack, sda_low, scl_low;
     logic [7:0] command_data = '0, response_data;
     i2c::command_t command = i2c::CMD_IDLE;
 
-    i2c_controller dut (.*);
+    assign sda = sda_low ? '0 : 'z;
+    assign scl = scl_low ? '0 : 'z;
+
+    i2c_controller dut (
+        .clk,
+        .reset,
+        .sda_in(sda),
+        .sda_low,
+        .scl_low,
+        .ready,
+        .command,
+        .command_data,
+        .command_nack,
+        .command_send,
+        .response_data,
+        .response_nack
+    );
 
     i2c_target_model #(
         .ADDR(7'b1010_000)

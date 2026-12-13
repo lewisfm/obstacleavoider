@@ -2,6 +2,9 @@ import game_params::*;
 module game_logic (
     input logic clk,
     input logic rst,
+    input logic sda_in,
+    output logic sda_low,
+    output logic scl_low,
     // I need these inputs and frame_tick, have everything else
     input logic leftInput,
     input logic rightInput,
@@ -9,8 +12,6 @@ module game_logic (
     input logic downInput,
     input logic turbo,
     input logic frame_tick,
-    inout wire sda,
-    output logic scl,
     output logic [MAX_POTHOLES-1:0][POTHOLE_SCREEN_BITS-1:0] pothole_positions,
     output logic [1:0] game_state,
     output logic [3:0] minutes,
@@ -49,7 +50,7 @@ module game_logic (
                                             .pothole_positions_w(pothole_positions_w),
                                             .pothole_positions(pothole_positions));
     state_input u_state_input (.clk(clk), .rst(rst), .y_position(curr_y),
-                                .health(health), .curr_input(curr_input), 
+                                .health(health), .curr_input(curr_input),
                                 .dead(dead), .pressed(pressed),
                                 .finished(finished), .new_game(new_game));
     game_state u_game_state(.pressed(pressed), .finished(finished), .dead(dead),
@@ -60,19 +61,19 @@ module game_logic (
     potholes u_potholes(.clk(clk), .rst(rst), .frame_tick(game_tick), .curr_y(curr_y),
                         .new_game(new_game), .pothole_positions(pothole_positions_w));
     car u_car(.clk(clk), .rst(rst), .frame_tick(game_tick), .left(leftInput),
-                .right(rightInput), .up(upInput),  .down(downInput), .turbo(turbo), 
+                .right(rightInput), .up(upInput),  .down(downInput), .turbo(turbo),
                 .car_x(car_x), .new_game(new_game), .scroll_speed(scroll_speed));
     health u_health(.hit_amount(dmg), .rst(rst), .clk(clk), .health(health),
                     .frame_tick(game_tick), .new_game(new_game));
-    is_hit u_is_hit(.clk(clk), .rst(rst), .frame_tick(game_tick), 
+    is_hit u_is_hit(.clk(clk), .rst(rst), .frame_tick(game_tick),
                     .car_x(car_x), .curr_y(curr_y), .new_game(new_game),
                     .pothole_positions(pothole_positions_w), .is_hit(is_hit));
-    hit u_hit(.is_hit(is_hit), .clk(clk), .rst(rst), .new_game(new_game), 
-                .frame_tick(game_tick), .dmg(dmg));  
+    hit u_hit(.is_hit(is_hit), .clk(clk), .rst(rst), .new_game(new_game),
+                .frame_tick(game_tick), .dmg(dmg));
     timer u_timer(.clk(clk), .frame_tick(game_tick), .rst(rst),
                     .new_game(new_game), .minutes(minutes), .seconds(seconds));
 
-    
+
     // Leaderboard component
     rising_edge_inputs  u_rising_edge_inputs (
         .clk        (clk),
@@ -96,13 +97,14 @@ module game_logic (
                             .press(press_turbo), .start_keyboard(start_keyboard), 
                             .game_state(game_state), .cursor_row(cursor_row), 
                             .cursor_col(cursor_col), .name(name), .enter(enter));
-    leaderboard u_leaderboard(.clk(clk), .rst(rst), .sda(sda),
+    leaderboard u_leaderboard(.clk(clk), .rst(rst), .sda_in(sda_in),
                             .frame_tick(frame_tick),
-                            .new_game(new_game), .seconds(seconds), .scl(scl),
+                            .new_game(new_game), .seconds(seconds),
+                            .sda_low(sda_low), .scl_low(scl_low),
                             .minutes(minutes), .start_keyboard(start_keyboard), 
                             .game_state(game_state), .name(name), .enter(enter), 
                             .current_save_data(current_save_data));
 
-    
+
 
 endmodule
