@@ -9,7 +9,7 @@ module game_logic (
     input logic downInput,
     input logic turbo,
     input logic frame_tick,
-    inout logic sda,
+    inout wire sda,
     output logic scl,
     output logic [MAX_POTHOLES-1:0][POTHOLE_SCREEN_BITS-1:0] pothole_positions,
     output logic [1:0] game_state,
@@ -33,18 +33,12 @@ module game_logic (
     logic start_keyboard;
 
     // Signal for the rising edge of a press, so presses are not double
-    // counted in keyboard.
-    logic press;
-    logic prev_turbo;
-    always_ff @(posedge clk) begin
-        if (rst | new_game) begin
-            prev_turbo <= 0;
-        end
-        else begin
-            prev_turbo <= turbo;    
-        end
-    end
-    assign press = turbo & ~prev_turbo;
+    // counted in keyboard, same for directional inputs.
+    logic press_turbo;
+    logic press_left;
+    logic press_right;
+    logic press_down;
+    logic press_up;
 
     // So in-game logic only goes during the actual game
     assign game_tick = frame_tick && (game_state == in_game);
@@ -80,10 +74,26 @@ module game_logic (
 
     
     // Leaderboard component
+    rising_edge_inputs  u_rising_edge_inputs (
+        .clk        (clk),
+        .rst        (rst),
+        .new_game   (new_game),
+        .frame_tick (frame_tick),
+        .turboInput (turbo),
+        .leftInput  (leftInput),
+        .upInput    (upInput),
+        .rightInput (rightInput),
+        .downInput  (downInput),
+        .press_left (press_left),
+        .press_right(press_right),
+        .press_up   (press_up),
+        .press_turbo(press_turbo),
+        .press_down (press_down)
+    );
     keyboard u_keyboard(.clk(clk), .rst(rst), .frame_tick(frame_tick),
-                            .new_game(new_game), .up(upInput), .down(downInput),
-                            .left(leftInput), .right(rightInput), .press(press),
-                            .start_keyboard(start_keyboard), 
+                            .new_game(new_game), .up(press_up), .down(press_down),
+                            .left(press_left), .right(press_right), 
+                            .press(press_turbo), .start_keyboard(start_keyboard), 
                             .game_state(game_state), .cursor_row(cursor_row), 
                             .cursor_col(cursor_col), .name(name), .enter(enter));
     leaderboard u_leaderboard(.clk(clk), .rst(rst), .sda(sda),

@@ -30,13 +30,16 @@ module leaderboard (
     savedata::score_t save_data_if;
     savedata::score_t save_data_temp;
 
+    logic [207:0] temp_loaded_data;
+
     save_load u_save_load(.clk(clk), .reset(rst), .sda(sda), .scl(scl),
-                    .save_data(current_save_data), .loaded_data(loaded_data), 
-                    .busy(busy), .save(save));
+                    .save_data({current_save_data, 8'b0}), 
+                    .loaded_data(temp_loaded_data), .busy(busy), .save(save));
 
 
     // Sorting top 5 scores & next state logic.
     always_comb begin
+        loaded_data = temp_loaded_data[207:8];
         sorted = 0;
         next_save_data = current_save_data;
         save_data_if = next_save_data[0];
