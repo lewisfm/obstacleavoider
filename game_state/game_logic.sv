@@ -12,7 +12,7 @@ module game_logic (
     input logic downInput,
     input logic turbo,
     input logic frame_tick,
-    output logic [MAX_POTHOLES-1:0][POTHOLE_SCREEN_BITS-1:0] pothole_positions,
+    output pothole_screen_t [MAX_POTHOLES - 1:0] pothole_positions,
     output game_states game_state,
     output logic [3:0] minutes,
     output logic [5:0] seconds,
@@ -44,7 +44,7 @@ module game_logic (
     // So in-game logic only goes during the actual game
     assign game_tick = frame_tick && (game_state == in_game);
 
-    logic [MAX_POTHOLES-1:0][POTHOLE_BITS-1:0] pothole_positions_w;
+    pothole_t [MAX_POTHOLES - 1:0] pothole_positions_w;
 
     convert_to_screen u_convert_to_screen (.clk(clk), .rst(rst), .new_game(new_game),
                                             .curr_y(curr_y), .frame_tick(frame_tick),
