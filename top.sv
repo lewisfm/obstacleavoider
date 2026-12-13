@@ -1,14 +1,34 @@
 import game_params::*;
 module top (
-
+    inout wire sda,
+    output wire scl
 );
+    // Tristate pin: IO port that outputs D_OUT_0 only when OUTPUT_ENABLE is enabled.
+    localparam TRISTATE = 4'b1010;
+    // Input pin: The input is available at D_IN_0.
+    localparam INPUT = 2'b01;
+
+    logic sda_low, sda_in, scl_low;
+    // SB_IO has many ports don't matter for us.
+    `pragma diagnostic push
+    `pragma diagnostic ignore="-Wunconnected-input-port"
+    `pragma diagnostic ignore="-Wunconnected-output-port"
+    SB_IO #(.PIN_TYPE({TRISTATE, INPUT}), .PULLUP(1'b1)) sda_io (
+        .PACKAGE_PIN      (sda),
+        .OUTPUT_ENABLE    (sda_low),
+        .D_OUT_0          (1'b0),
+        .D_IN_0           (sda_in)
+    );
+    SB_IO #(.PIN_TYPE({TRISTATE, INPUT}), .PULLUP(1'b1)) scl_io (
+        .PACKAGE_PIN      (scl),
+        .OUTPUT_ENABLE    (scl_low),
+        .D_OUT_0          (1'b0)
+    );
+    `pragma diagnostic pop
 
 
-    // Input game state wires. I need these input wires to be wired.
-    logic clk, rst, leftInput, rightInput, upInput, downInput, turbo, 
-        frame_tick, scl;
-
-    wire sda;
+    // Input game sate wires. I need these input wires to be wired.
+    logic clk, rst, leftInput, rightInput, upInput, downInput, turbo, frame_tick;
 
     // Output game state wires
     logic [1:0] game_state; // 00=start screen, 01=in game, 10=lose_game, 11=win_game
@@ -17,30 +37,15 @@ module top (
     logic [9:0] car_x; // top-left corner.
     logic [6:0] health;
     // Look in /game_state/game_params.sv for defn. position is top left corner.
-    logic [MAX_POTHOLES-1:0][POTHOLE_SCREEN_BITS-1:0] pothole_positions;
-
-    // Keyboard cursor row and col.
-    logic [1:0] cursor_row;
-    logic [2:0] cursor_col;
-    // Current name being added to leaderboard.
-    logic [0:5][4:0] name;
-    // 1 if leaderboard module is done.
-    logic enter;
-    // The current leaderboard.
-    logic [0:4][39:0] current_save_data;
-
-
-    game_logic u_game_logic(.clk(clk), .rst(rst), .leftInput(leftInput), 
+    game_params::pothole_screen_t [MAX_POTHOLES -1:0] pothole_positions;
+    // TODO: leaderboard and keyboard input, will probably be outputs here.
+    game_logic u_game_logic(.clk(clk), .rst(rst), .leftInput(leftInput),
                             .rightInput(rightInput),
-                            .upInput(upInput), .downInput(downInput), 
-                            .turbo(turbo), .frame_tick(frame_tick), .sda(sda),
-                            .scl(scl),
-                            .pothole_positions(pothole_positions), 
-                            .game_state(game_state), 
-                            .minutes(minutes), .seconds(seconds), 
+                            .upInput(upInput), .downInput(downInput),
+                            .turbo(turbo), .frame_tick(frame_tick),
+                            .pothole_positions(pothole_positions),
+                            .game_state(game_state),
+                            .minutes(minutes), .seconds(seconds),
                             .car_x(car_x), .scroll_speed(scroll_speed),
-                            .health(health), .cursor_row(cursor_row),
-                            .cursor_col(cursor_col), .name(name),
-                            .enter(enter), 
-                            .current_save_data(current_save_data));
+                            .health(health), .sda_in, .sda_low, .scl_low);
 endmodule
