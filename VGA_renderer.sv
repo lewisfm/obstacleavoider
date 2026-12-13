@@ -247,11 +247,11 @@ function automatic color_t menu_text(input color_t prev_color);
 
     color = prev_color;
 
-    color = render_letter(color, PINK, 100, 100, letter[19]);
-    color = render_letter(color, PINK, 120, 100, letter[20]);
-    color = render_letter(color, PINK, 140, 100, letter[1]);
-    color = render_letter(color, PINK, 160, 100, letter[18]);
-    color = render_letter(color, PINK, 180, 100, letter[20]);
+    color = render_letter(color, PINK, 270, 460, letter[19]);
+    color = render_letter(color, PINK, 290, 460, letter[20]);
+    color = render_letter(color, PINK, 310, 460, letter[1]);
+    color = render_letter(color, PINK, 330, 460, letter[18]);
+    color = render_letter(color, PINK, 350, 460, letter[20]);
 
     return color;
 
@@ -293,7 +293,7 @@ function automatic color_t playing_background();
 
     int relative_y;
 
-    if (pixel.x > 480)
+    if (pixel.x > 440)
         return BLACK;
 
     // Yellow lines
@@ -348,23 +348,23 @@ function automatic color_t playing_stats(input color_t prev_color);
     color = prev_color;
 
     // Minutes: tens digit
-    color = render_letter(color, WHITE, 530, 50,
+    color = render_letter(color, WHITE, 270, 410,
                             number[minutes / 10]);
 
     // Minutes: ones digit
-    color = render_letter(color, WHITE, 550, 50,
+    color = render_letter(color, WHITE, 290, 410,
                             number[minutes % 10]);
 
     // Colon
-    color = render_letter(color, WHITE, 570, 50,
+    color = render_letter(color, WHITE, 310, 410,
                             letter[0]);
 
     // Seconds: tens digit
-    color = render_letter(color, WHITE, 590, 50,
+    color = render_letter(color, WHITE, 330, 410,
                             number[seconds / 10]);
 
     // Seconds: ones digit
-    color = render_letter(color, WHITE, 610, 50,
+    color = render_letter(color, WHITE, 350, 410,
                             number[seconds % 10]);
 
     return color;
@@ -393,13 +393,13 @@ function automatic color_t leaderboard_text(input color_t prev_color);
     color = prev_color;
     for(int i = 0; i < 5; i++) begin
         // ranking
-        color = render_letter(prev_color, WHITE,100,((2*40)+230), number[i+1]);
-        color = render_letter(prev_color, WHITE,120,((2*40)+230), letter[1]);
-        color = render_letter(prev_color, WHITE,140,((2*40)+230), letter[1]);
-        color = render_letter(prev_color, WHITE,160,((2*40)+230), letter[1]);
-        color = render_letter(prev_color, WHITE,180,((2*40)+230), letter[1]);
+        color = render_letter(prev_color, WHITE,180,((2*40)+230), number[i+1]);
         color = render_letter(prev_color, WHITE,200,((2*40)+230), letter[1]);
         color = render_letter(prev_color, WHITE,220,((2*40)+230), letter[1]);
+        color = render_letter(prev_color, WHITE,240,((2*40)+230), letter[1]);
+        color = render_letter(prev_color, WHITE,260,((2*40)+230), letter[1]);
+        color = render_letter(prev_color, WHITE,280,((2*40)+230), letter[1]);
+        color = render_letter(prev_color, WHITE,300,((2*40)+230), letter[1]);
     end
     return color;
 endfunction
