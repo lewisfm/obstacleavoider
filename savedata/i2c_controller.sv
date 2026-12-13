@@ -30,10 +30,12 @@ module i2c_controller #(
 
     // -- I2C bus --
 
-    /// Data line.
-    inout  wire sda,
-    /// Clock line.
-    output wire scl,
+    /// Data line input.
+    input  wire  sda_in,
+    /// Data line control.
+    output logic sda_low,
+    /// Clock line control.
+    output logic scl_low,
 
     // -- Controller command and control --
 
@@ -80,10 +82,8 @@ module i2c_controller #(
     logic sda_filtered;
     // Keeps the clock from falling so we don't tick while stopped.
     logic bus_stopped = '1;
-    // Note, since these wires have pull up resistors, we just disable the tristate buffer when we
-    // want them to be high.
-    assign sda = sda_ctrl ? 1'bz : 1'b0;
-    assign scl = (timer[NTIMER-1] | bus_stopped) ? 1'bz : 1'b0;
+    assign sda_low = !sda_ctrl;
+    assign scl_low = !(timer[NTIMER-1] | bus_stopped);
 
     // This triggers for one timer tick in the middle of SCL being low.
     // Used to write to SDA.
@@ -104,7 +104,7 @@ module i2c_controller #(
         if (state == IDLE) timer <= '0;
         else timer <= timer + 1'b1;
         // Synchronizer
-        last_sda <= sda;
+        last_sda <= sda_in;
         sda_filtered <= last_sda;
     end
 

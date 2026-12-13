@@ -11,13 +11,17 @@ module save_load_tb;
 
     savedata::savedata_t save_data, loaded_data;
     savedata::savedata_t test_data = savedata::PLACEHOLDER_DATA;
-    logic busy, save = '0;
+    logic busy, save = '0, sda_low, scl_low;
+
+    assign sda = sda_low ? '0 : 'z;
+    assign scl = scl_low ? '0 : 'z;
 
     save_load dut (
         .clk        (clk),
         .reset      (reset),
-        .sda        (sda),
-        .scl        (scl),
+        .sda_in     (sda),
+        .sda_low    (sda_low),
+        .scl_low    (scl_low),
         .save_data  (save_data),
         .loaded_data(loaded_data),
         .busy       (busy),
@@ -34,7 +38,7 @@ module save_load_tb;
     `include "savedata/test_helpers.svh"
 
     task automatic validate_saved_data();
-        for (int i = 0; i < $bits(test_data)/8; i++) begin
+        for (int i = 0; i < $bits(test_data) / 8; i++) begin
             if (unsigned'(i) % 16 == '0) begin
                 assert (target.received.pop_front() === unsigned'(8'(i)))
                 else $error("Controller sent wrong address for byte %0d", i);
@@ -85,7 +89,7 @@ module save_load_tb;
         @(posedge clk);
         save_data = savedata::PLACEHOLDER_DATA;
         save = '1;
-        wait (busy); // wait for the save to start, then deassert.
+        wait (busy);  // wait for the save to start, then deassert.
         save = '0;
         wait (!busy);
 
@@ -116,7 +120,7 @@ module save_load_tb;
         @(posedge clk);
         save_data = savedata::PLACEHOLDER_DATA;
         save = '1;
-        wait (busy); // wait for the save to start, then deassert.
+        wait (busy);  // wait for the save to start, then deassert.
         save = '0;
         wait (!busy);
 
@@ -133,12 +137,12 @@ module save_load_tb;
         save_data = savedata::PLACEHOLDER_DATA;
 
         save = '1;
-        wait (busy); // wait for the save to start, then deassert.
+        wait (busy);  // wait for the save to start, then deassert.
         save = '0;
 
         wait (dut.index == 16);
         target.nack_control = 1;
-        #5_000_000; // 5ms, this is how long the device needs to save for IRL.
+        #5_000_000;  // 5ms, this is how long the device needs to save for IRL.
         target.nack_control = 0;
         wait (!busy);
 
