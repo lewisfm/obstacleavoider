@@ -339,17 +339,25 @@ function automatic color_t render_leaderboard();
 
 endfunction
 
-
 function automatic color_t leaderboard_background();
     return BLUE;
 endfunction
 
-
 function automatic color_t leaderboard_text(input color_t prev_color);
-    if 
-    return prev_color;
+    color_t color;
+    color = prev_color;
+    for(int i = 0; i < 5; i++) begin
+        // ranking
+        color = render_letter(prev_color, WHITE,100,((2*40)+230), number[i+1]);
+        color = render_letter(prev_color, WHITE,120,((2*40)+230), letter[1]);
+        color = render_letter(prev_color, WHITE,140,((2*40)+230), letter[1]);
+        color = render_letter(prev_color, WHITE,160,((2*40)+230), letter[1]);
+        color = render_letter(prev_color, WHITE,180,((2*40)+230), letter[1]);
+        color = render_letter(prev_color, WHITE,200,((2*40)+230), letter[1]);
+        color = render_letter(prev_color, WHITE,220,((2*40)+230), letter[1]);
+    end
+    return color;
 endfunction
-
 
 //===========Gameover===========//
 
@@ -408,7 +416,7 @@ always_comb begin
             default:
                 rgb = BLACK;
     endcase
-    else rgb =BLACK;
+    else rgb = BLACK;
 
 end
 
