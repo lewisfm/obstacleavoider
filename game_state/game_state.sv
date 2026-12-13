@@ -9,7 +9,7 @@ module game_state (
     input logic rst,
     input logic frame_tick,
     output logic new_game,
-    output logic [1:0] game_state
+    output game_states game_state
 );
 
     game_params::game_states next_state, current_state = start_screen;
@@ -36,7 +36,7 @@ module game_state (
             end
         end
     end
-    
+
     // next state logic.
     always_comb begin
         case (current_state)
@@ -44,16 +44,15 @@ module game_state (
             in_game: next_state = dead ? lose_game :
                                     (finished ? win_game  : in_game);
             lose_game,
-            win_game: next_state = (counter >= END_DELAY && pressed) ? 
-                                        start_screen : 
+            win_game: next_state = (counter >= END_DELAY && pressed) ?
+                                        start_screen :
                                         current_state;
             default: next_state = current_state;
         endcase
         game_state = current_state;
-        new_game = frame_tick && (next_state == in_game) 
+        new_game = frame_tick && (next_state == in_game)
                     && (current_state == start_screen);
     end
 
 
 endmodule
-

@@ -11,6 +11,7 @@ package clock;
 endpackage
 
 `ifndef SYNTHESIS
+// Used in simulation (ONLY!) for when fake but plausible clock signals are needed.
 module clock_gen (
     output logic clk = '0
 );

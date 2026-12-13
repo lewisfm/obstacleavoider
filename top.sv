@@ -36,7 +36,7 @@ module top (
     logic [5:0] seconds;
     logic [9:0] car_x; // top-left corner.
     logic [6:0] health;
-    // Look in /game_state/game_params.sv for defn. position is top left corner.
+    // Look in game_params.sv for defn. position is top left corner.
     game_params::pothole_screen_t [MAX_POTHOLES -1:0] pothole_positions;
     // TODO: leaderboard and keyboard input, will probably be outputs here.
     game_logic u_game_logic(.clk(clk), .rst(rst), .leftInput(leftInput),

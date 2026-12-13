@@ -10,8 +10,13 @@ module save_load_tb;
     tri1 sda, scl;
 
     savedata::savedata_t save_data, loaded_data;
-    savedata::savedata_t test_data = savedata::PLACEHOLDER_DATA;
     logic busy, save = '0, sda_low, scl_low;
+
+    localparam NSAVEDATA = $bits(save_data) / 8;
+    typedef logic [0:NSAVEDATA-1][7:0] savedata_bytes_t;
+
+    savedata_bytes_t test_data_bytes;
+    assign test_data_bytes = savedata_bytes_t'(savedata::TEST_DATA);
 
     assign sda = sda_low ? '0 : 'z;
     assign scl = scl_low ? '0 : 'z;
@@ -35,15 +40,15 @@ module save_load_tb;
         .scl(scl)
     );
 
-    `include "savedata/test_helpers.svh"
+    `include "test_helpers.svh"
 
     task automatic validate_saved_data();
-        for (int i = 0; i < $bits(test_data) / 8; i++) begin
+        for (int i = 0; i < NSAVEDATA; i++) begin
             if (unsigned'(i) % 16 == '0) begin
                 assert (target.received.pop_front() === unsigned'(8'(i)))
                 else $error("Controller sent wrong address for byte %0d", i);
             end
-            assert (target.received.pop_front() === test_data[i*8+:8])
+            assert (target.received.pop_front() === test_data_bytes[i])
             else $error("Controller saved the wrong data for byte %0d", i);
         end
         assert (target.received.size() == 0)
@@ -54,19 +59,20 @@ module save_load_tb;
         $dumpvars();
 
         start_test("Test data encoding");
-        print_save(test_data);
+        print_save(savedata::TEST_DATA);
 
         // TEST: RESETTING THE SAVE LOAD MODULE
         start_test("Reset");
 
         // Stream contents of test_data from the target.
-        for (int i = $bits(test_data) / 8 - 1; i >= 0; i--) begin
-            target.tx_queue.push_back(test_data[i*8+:8]);
+        for (int i = $bits(savedata::TEST_DATA) / 8 - 1; i >= 0; i--) begin
+            target.tx_queue.push_back(savedata::TEST_DATA[i*8+:8]);
         end
         repeat (4) @(posedge clk);
 
         assert (loaded_data === savedata::EMPTY_DATA)
         else $error("loaded_data should start with the EMPTY_DATA");
+        print_save(loaded_data);
 
         reset = '0;
         @(posedge clk);
@@ -81,13 +87,13 @@ module save_load_tb;
         // The address to read.
         assert (target.received.pop_front() === 8'b0000_0000)
         else $error("Target loaded from the wrong address");
-        assert (loaded_data === test_data)
+        assert (loaded_data === savedata::TEST_DATA)
         else $error("Failed to receive save data from target");
 
         // TEST: SAVING WITH EEPROM
         start_test("Saving");
         @(posedge clk);
-        save_data = savedata::PLACEHOLDER_DATA;
+        save_data = savedata::TEST_DATA;
         save = '1;
         wait (busy);  // wait for the save to start, then deassert.
         save = '0;
@@ -111,14 +117,14 @@ module save_load_tb;
 
         assert (dut.fault_count === 1)
         else $error("expected DUT to fault because of a missing EEPROM");
-        assert (loaded_data === savedata::EMPTY_DATA)
-        else $error("loaded_data should remain EMPTY_DATA after a fault");
+        assert (loaded_data === savedata::FAIL_DATA)
+        else $error("loaded_data should go to FAIL_DATA after a fault");
         print_save(loaded_data);
 
         // TEST: SAVING WITH MISSING EEPROM
         start_test("Saving (missing EEPROM)");
         @(posedge clk);
-        save_data = savedata::PLACEHOLDER_DATA;
+        save_data = savedata::TEST_DATA;
         save = '1;
         wait (busy);  // wait for the save to start, then deassert.
         save = '0;
@@ -134,7 +140,7 @@ module save_load_tb;
         // TEST: SAVING WITH RETRIES
         start_test("Saving with retries");
         @(posedge clk);
-        save_data = savedata::PLACEHOLDER_DATA;
+        save_data = savedata::TEST_DATA;
 
         save = '1;
         wait (busy);  // wait for the save to start, then deassert.

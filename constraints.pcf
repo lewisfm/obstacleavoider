@@ -1,0 +1,2 @@
+set_io -pullup yes sda 4
+set_io -pullup yes scl 3

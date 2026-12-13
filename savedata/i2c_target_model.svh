@@ -38,6 +38,7 @@ module i2c_target_model #(
     bit controller_reading = 0;
     // Number of starts and stops seen by the target.
     int starts = 0, stops = 0;
+    bit verbose = 0;
 
 
     bit t_partial_recv = 0;
@@ -56,7 +57,7 @@ module i2c_target_model #(
             @(negedge scl);
             t_partial_recv = 1;
         end
-        $info("ctl->tgt: %b", data);
+        if (verbose) $info("ctl->tgt: %b", data);
     endtask
 
     // Pop from tx_queue and send it. Should be called with SCL low; leaves SCL low.
@@ -72,7 +73,7 @@ module i2c_target_model #(
         end
         // Release SDA
         sda_low = '0;
-        $info("tgt->ctl: %b", data);
+        if (verbose) $info("tgt->ctl: %b", data);
 
         // Did controller nack us?
         @(posedge scl);
@@ -83,7 +84,7 @@ module i2c_target_model #(
 
     // Bring SDA low for a cycle to show we're here (or don't, if nack=1).
     task automatic send_ack(input bit nack = 0);
-        $info("Target is ACKing (NACK=%b)", nack);
+        if (verbose) $info("Target is ACKing (NACK=%b)", nack);
         sda_low = !nack;
         @(negedge scl);
         // If we're stopped during send_ack, that's flaky because it only works if we're NACKing.
@@ -99,7 +100,7 @@ module i2c_target_model #(
             // These are blocking because the transaction logic uses them immediately after the
             // stop/start event to decide what to do, so the values ned to be ready then.
             started = !sda;
-            $info("Bus Event: %s", started ? "Start" : "Stop");
+            if (verbose) $info("Bus Event: %s", started ? "Start" : "Stop");
             if (started) starts += 1;
             else stops += 1;
         end
@@ -107,32 +108,32 @@ module i2c_target_model #(
 
     task automatic transact();
         logic [7:0] data;
-        $info("Begin transaction");
+        if (verbose) $info("Begin transaction");
         nacked = 0;
         active = 0;
 
         recv_byte(data);
         active = (data[7:1] == ADDR && !nack_control);
-        $info("Got control byte: %b (ACKing = %b)", data, active);
+        if (verbose) $info("Got control byte: %b (ACKing = %b)", data, active);
         controller_reading = data[0];
         send_ack(.nack(!active));
         // Ignore everything until the next STOP or repeated START.
         if (!active) wait (0);
 
         if (controller_reading) begin
-            $info("Target is talking now (%0d bytes in queue).", tx_queue.size());
+            if (verbose) $info("Target is talking now (%0d bytes in queue).", tx_queue.size());
             while (started && !nacked) begin
                 txmt_byte();
             end
         end else begin
-            $info("Controller is talking now.");
+            if (verbose) $info("Controller is talking now.");
             while (started) begin
                 recv_byte(data);
                 received.push_back(data);
                 send_ack(.nack(nack_write));
             end
         end
-        $info("Complete transaction");
+        if (verbose) $info("Complete transaction");
         wait (0);
     endtask
 
@@ -162,6 +163,7 @@ module i2c_target_model #(
                     started ? "repeated START" : "STOP"
                 );
 
+            active = 0;
             sda_low = 0;
             t_transmitting = 0;
             t_partial_recv = 0;

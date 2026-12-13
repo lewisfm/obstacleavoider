@@ -42,7 +42,7 @@ module i2c_controller_tb;
         .scl(scl)
     );
 
-    `include "savedata/test_helpers.svh"
+    `include "test_helpers.svh"
 
     task automatic test_idle();
         // If we don't give it any inputs it should stay in idle.
@@ -83,6 +83,8 @@ module i2c_controller_tb;
     logic [7:0] received;
     initial begin
         $dumpvars();
+
+        target.verbose = 1;
 
         repeat (2) @(posedge clk);
         reset = '0;

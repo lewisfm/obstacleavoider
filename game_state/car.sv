@@ -19,7 +19,7 @@ module car (
 
     xy_speed u_xy_speed (.rst(rst), .clk(clk), .frame_tick(frame_tick),
                         .left(left), .right(right), .up(up), .down(down),
-                        .turbo(turbo), .y_speed(y_speed), 
+                        .turbo(turbo), .y_speed(y_speed),
                         .new_game(new_game), .x_speed(x_speed));
 
     // Sign shenanigans so steering speed can add signed + unsigned.
@@ -39,10 +39,10 @@ module car (
             end
             else if (next_x > MAX_X - CAR_W) begin
                 car_x <= MAX_X - CAR_W;
-            end 
+            end
             else begin
                 car_x <= next_x[9:0];
-            end 
+            end
         end
     end
 

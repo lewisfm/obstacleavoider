@@ -108,7 +108,7 @@ module i2c_controller #(
         sda_filtered <= last_sda;
     end
 
-    always_ff @(posedge clk, posedge reset) begin
+    always_ff @(posedge clk) begin
         if (reset) begin : rst_handler  // Reset handler.
             state <= IDLE;
             current_bit <= '0;

@@ -13,7 +13,7 @@ module game_logic (
     input logic turbo,
     input logic frame_tick,
     output logic [MAX_POTHOLES-1:0][POTHOLE_SCREEN_BITS-1:0] pothole_positions,
-    output logic [1:0] game_state,
+    output game_states game_state,
     output logic [3:0] minutes,
     output logic [5:0] seconds,
     output logic [9:0] car_x,
@@ -94,16 +94,16 @@ module game_logic (
     );
     keyboard u_keyboard(.clk(clk), .rst(rst), .frame_tick(frame_tick),
                             .new_game(new_game), .up(press_up), .down(press_down),
-                            .left(press_left), .right(press_right), 
-                            .press(press_turbo), .start_keyboard(start_keyboard), 
-                            .game_state(game_state), .cursor_row(cursor_row), 
+                            .left(press_left), .right(press_right),
+                            .press(press_turbo), .start_keyboard(start_keyboard),
+                            .game_state(game_state), .cursor_row(cursor_row),
                             .cursor_col(cursor_col), .name(name), .enter(enter));
     leaderboard u_leaderboard(.clk(clk), .rst(rst), .sda_in(sda_in),
                             .frame_tick(frame_tick),
                             .new_game(new_game), .seconds(seconds),
                             .sda_low(sda_low), .scl_low(scl_low),
-                            .minutes(minutes), .start_keyboard(start_keyboard), 
-                            .game_state(game_state), .name(name), .enter(enter), 
+                            .minutes(minutes), .start_keyboard(start_keyboard),
+                            .game_state(game_state), .name(name), .enter(enter),
                             .current_save_data(current_save_data));
 
 
