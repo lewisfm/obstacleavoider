@@ -1,3 +1,5 @@
+// Generates state inputs, pressed button, dead, finished based on current
+// input and current state.
 import game_params::*;
 module state_input (
     input logic clk,

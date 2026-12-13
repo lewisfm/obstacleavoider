@@ -3,15 +3,12 @@
 `include "savedata/i2c_target_model.svh"
 
 module i2c_controller_tb;
-    // Device clocks at 12 MHz, SCL needs to run at 100 KHz.
-    localparam CLK_DIV = 120;
     localparam logic [6:0] TARGET_ADDR = 7'b1010_000;
     localparam TEST_DATA = 8'b1011_0111;
     localparam TEST_DATA2 = 8'b0100_0110;
 
-    logic clk = '0, reset = '1;
-    // 1 / (12 MHz) = 83.33 ns period -> 41.667 ns half-period
-    always #41.667 clk = ~clk;  // Clock generator.
+    logic clk, reset = '1;
+    clock_gen cfg (.*);
 
     // tri1 defaults to 1 when not driven to match the pullup on SDA.
     tri1 sda, scl;
@@ -20,7 +17,7 @@ module i2c_controller_tb;
     logic [7:0] command_data = '0, response_data;
     i2c::command_t command = i2c::CMD_IDLE;
 
-    i2c_controller #(.CLK_DIV(CLK_DIV)) dut (.*);
+    i2c_controller dut (.*);
 
     i2c_target_model #(
         .ADDR(7'b1010_000)
@@ -29,14 +26,7 @@ module i2c_controller_tb;
         .scl(scl)
     );
 
-    typedef logic [8*32-1:0] testname_t;
-    integer test_num = 0;
-    testname_t test_name = "idle";  // 32 chars
-    task automatic start_test(input testname_t name);
-        test_name = name;
-        test_num += 1;
-        $display("[%0t] TEST %0d: --- %0s ---", $time, test_num, name);
-    endtask
+    `include "savedata/test_helpers.svh"
 
     task automatic test_idle();
         // If we don't give it any inputs it should stay in idle.

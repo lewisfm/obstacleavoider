@@ -1,3 +1,5 @@
+// Generates potholes and their locations. Returns an array of potholes,
+// created by pothole_t struct in game_params.sv.
 import game_params::*;
 module potholes (
     input logic clk,
@@ -5,7 +7,7 @@ module potholes (
     input logic frame_tick,
     input logic new_game,
     input logic [13:0] curr_y,
-    output pothole_t pothole_positions
+    output logic [MAX_POTHOLES-1:0][POTHOLE_BITS-1:0] pothole_positions
 );
 
     logic [49:0] random_num;
@@ -23,14 +25,18 @@ module potholes (
     logic [15:0] cols;
 
     always_comb begin
+        // Assigns random sizes of potholes.
         sizes[0] = random_num[40:39];
         sizes[1] = random_num[42:41];
         sizes[2] = random_num[44:43];
         sizes[3] = random_num[46:45];
+        // Assigns random jitters to mvoe pothole by in column.
         jitter[0] = random_num[38:37];
         jitter[1] = random_num[36:35];
         jitter[2] = random_num[34:33];
         jitter[3] = random_num[32:31];
+        // Assigns which columns should get pothole. map is split into
+        // 16 columns. Two columns get a pothole on average.
         cols = random_num[15:0] & random_num[31:16] & random_num[46:31];
     end
 
@@ -50,6 +56,9 @@ module potholes (
         // Activation logic
         else if (frame_tick &
                 dist_since_last_pothole >= MIN_Y_DISTANCE_TO_POTHOLES 
+                // Choose a random number so there is an average jitter of
+                // 16 frames after being a far enough distance from last
+                // spawn, so y positions aren't deterministc.
                 & (random_num[5:2] == 3'b111)) begin
             int count;
             int num_placed;
@@ -75,6 +84,7 @@ module potholes (
                             p.x = i * 40 + jitter[num_placed];
                             // Pothole y
                             p.y = curr_y + TOP_Y_DISTANCE_TO_CURR_Y + POTHOLE_H2;
+                            // Reset last pothole info and increment counters.
                             dist_since_last_pothole <= 0;
                             last_pothole_y <= curr_y + TOP_Y_DISTANCE_TO_CURR_Y;
                             pothole_positions[y] <= p;
@@ -92,7 +102,7 @@ module potholes (
                                     - last_pothole_y;
         end
 
-        // Free logic
+        // Logic to free potholes.
         if (frame_tick) begin
             for (int y = 0; y < MAX_POTHOLES; y += 1) begin
                 p = pothole_positions[y];

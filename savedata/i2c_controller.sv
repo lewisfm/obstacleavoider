@@ -21,7 +21,7 @@ endpackage
 module i2c_controller #(
     /// Times `clk` has to cycle per SCL clock cycle.
     /// Rounded up to the next power of 2, must be 4 or larger.
-    parameter CLK_DIV = 128
+    parameter CLK_DIV = clock::I2C_CLK_DIV
 ) (
     /// I2C controller clock.
     input logic clk,
@@ -117,6 +117,8 @@ module i2c_controller #(
             response_nack <= '0;
             bus_stopped <= '1;
         end else if (state == IDLE && command_send) begin : cmd_handler  // Command handler.
+            response_data <= '0;
+            response_nack <= '0;
             case (command)
                 i2c::CMD_IDLE: state <= IDLE;
                 i2c::CMD_START: state <= STARTING;
@@ -197,7 +199,9 @@ module i2c_controller #(
                 // Wait for the current clock cycle to finish before going back to idle.
                 DONE: if (timer == '0) state <= IDLE;
                 default: begin
+`ifndef SYNTHESIS
                     $error("Entered unreachable state");
+`endif
                     state <= IDLE;
                 end
             endcase

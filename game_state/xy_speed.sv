@@ -1,4 +1,5 @@
-// y speed is map speed not car speed.
+// Returns a speed_t y_speed and x_speed based on current inputs and
+// current speed. speed_t is defined in game_params.
 import game_params::*;
 module xy_speed (
     input logic rst,
@@ -18,7 +19,11 @@ module xy_speed (
     game_params::speed_t next_x;
     game_params::speed_t next_y;
 
+    // Uses an fsm to generate next state and current sate for speed.
+
     always_comb begin
+
+        // next_x logic.
         if (right && !left) begin
             next_x = x_speed + X_ACCEL;
         end
@@ -34,7 +39,8 @@ module xy_speed (
         else begin
             next_x = 0;
         end
-
+        
+        // next_y logic.
         if (down) begin
             next_y = y_speed - Y_ACCEL;
         end
@@ -46,8 +52,8 @@ module xy_speed (
                         y_speed - Y_ACCEL : 
                         y_speed + Y_ACCEL;
         end
+        // Settle to cruise speed.
         else begin
-            // Settle to cruise speed.
             next_y = (y_speed >= CRUISE_Y_SPEED) ? 
                         y_speed - Y_ACCEL :
                         y_speed + Y_ACCEL;
@@ -61,7 +67,8 @@ module xy_speed (
         end
         // left/up is negative
         else if (frame_tick) begin
-
+            
+            // x_speed logic
             if (next_x >= MAX_X_SPEED) begin
                 x_speed <= MAX_X_SPEED;
             end
@@ -72,6 +79,7 @@ module xy_speed (
                 x_speed <= next_x;
             end
 
+            // y_speed logic
             if (next_y <= MIN_Y_SPEED) begin
                 y_speed <= MIN_Y_SPEED;
             end

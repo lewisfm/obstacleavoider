@@ -12,7 +12,7 @@ package game_params;
     localparam TRACK_LEN = 16000;
     localparam TOP_Y_DISTANCE_TO_CURR_Y = 440;
 
-
+    // Delay before user can exit game over/win screen.
     localparam END_DELAY = 120;
 
     // Health + hit logic
@@ -46,6 +46,12 @@ package game_params;
     localparam MIN_Y_DISTANCE_TO_POTHOLES = 40;
     localparam BOTTOM_Y_DISTANCE_TO_CURR_Y = -40;
     localparam POTHOLE_BITS = 29;
+    localparam POTHOLE_SCREEN_BITS = 24;
+
+    // Keyboard params.
+    localparam ENTER_LOCATION = 27;
+    localparam KEYBOARD_ROWS = 4;
+    localparam KEYBOARD_COLS = 7;
 
 
     // Pothole struct

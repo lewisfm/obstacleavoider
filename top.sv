@@ -8,12 +8,13 @@ module top (
     logic clk, rst, leftInput, rightInput, upInput, downInput, turbo, frame_tick;
 
     // Output game state wires
-    game_params::pothole_screen_t pothole_positions;
-    logic [1:0] game_state;
-    logic [3:0] minutes, scroll_speed;
+    logic [1:0] game_state; // 00=start screen, 01=in game, 10=lose_game, 11=win_game
+    logic [3:0] minutes, scroll_speed; // up (y) scroll speed of map. (speed of car)
     logic [5:0] seconds;
-    logic [9:0] curr_x;
+    logic [9:0] car_x; // top-left corner.
     logic [6:0] health;
+    // Look in /game_state/game_params.sv for defn. position is top left corner.
+    game_params::pothole_screen_t [MAX_POTHOLES -1:0] pothole_positions;
     // TODO: leaderboard and keyboard input, will probably be outputs here.
     game_logic u_game_logic(.clk(clk), .rst(rst), .leftInput(leftInput), 
                             .rightInput(rightInput),
@@ -22,6 +23,6 @@ module top (
                             .pothole_positions(pothole_positions), 
                             .game_state(game_state), 
                             .minutes(minutes), .seconds(seconds), 
-                            .curr_x(curr_x), .scroll_speed(scroll_speed),
+                            .car_x(car_x), .scroll_speed(scroll_speed),
                             .health(health));
 endmodule
