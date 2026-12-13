@@ -1,0 +1,25 @@
+// Synthesis sources for `make build`.
+clock.sv
+top.sv
+VGA_clock.sv
+VGA_renderer.sv
+VGA_sync.sv
+game_state/car.sv
+game_state/convert_to_screen.sv
+game_state/game_logic.sv
+game_state/game_params.sv
+game_state/game_state.sv
+game_state/health.sv
+game_state/hit.sv
+game_state/is_hit.sv
+game_state/keyboard.sv
+game_state/leaderboard.sv
+game_state/map.sv
+game_state/potholes.sv
+game_state/rising_edge_inputs.sv
+game_state/rng.sv
+game_state/state_input.sv
+game_state/timer.sv
+game_state/xy_speed.sv
+savedata/i2c_controller.sv
+savedata/save_load.sv

@@ -11,8 +11,9 @@ module leaderboard (
     input logic [3:0] minutes,
     input logic [1:0] game_state,
     input logic [0:5][4:0] name,
-    inout logic sda,
-    output logic scl,
+    input logic sda_in,
+    output logic sda_low,
+    output logic scl_low,
     output logic start_keyboard,
     output logic [0:4][39:0] current_save_data
 );
@@ -32,9 +33,17 @@ module leaderboard (
 
     logic [207:0] temp_loaded_data;
 
-    save_load u_save_load(.clk(clk), .reset(rst), .sda(sda), .scl(scl),
-                    .save_data({current_save_data, 8'b0}), 
-                    .loaded_data(temp_loaded_data), .busy(busy), .save(save));
+    save_load u_save_load (
+        .clk(clk),
+        .reset(rst),
+        .sda_in(sda_in),
+        .sda_low(sda_low),
+        .scl_low(scl_low),
+        .save_data({current_save_data, 8'b0}),
+        .loaded_data(temp_loaded_data),
+        .busy(busy),
+        .save(save)
+    );
 
 
     // Sorting top 5 scores & next state logic.
