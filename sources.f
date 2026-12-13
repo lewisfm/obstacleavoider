@@ -1,5 +1,7 @@
 // Synthesis sources for `make build`.
 clock.sv
+game_params.sv
+savedata.sv
 top.sv
 VGA_clock.sv
 VGA_renderer.sv
@@ -7,7 +9,6 @@ VGA_sync.sv
 game_state/car.sv
 game_state/convert_to_screen.sv
 game_state/game_logic.sv
-game_state/game_params.sv
 game_state/game_state.sv
 game_state/health.sv
 game_state/hit.sv

@@ -25,12 +25,21 @@ module convert_to_screen (
             convert_cycles <= 16;
         end
         else if (convert_cycles > 0) begin
-            w = pothole_positions_w[convert_cycles - 1];
+            w = '0;
+            for (int k = 0; k < MAX_POTHOLES; k++) begin
+                if (k == convert_cycles - 1) begin
+                    w = pothole_positions_w[k];
+                end
+            end
             p.active = w.active;
             p.size = w.size;
             p.x = w.x;
             p.y = (CAR_Y + CAR_H) - (w.y - curr_y);
-            pothole_positions[convert_cycles - 1] <= p;
+            for (int k = 0; k < MAX_POTHOLES; k++) begin
+                if (k == convert_cycles - 1) begin
+                    pothole_positions[k] <= p;
+                end
+            end
             convert_cycles <= convert_cycles - 1;
         end
     end

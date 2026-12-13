@@ -9,8 +9,8 @@ module leaderboard (
     input logic new_game,
     input logic [5:0] seconds,
     input logic [3:0] minutes,
-    input logic [1:0] game_state,
-    input logic [0:5][4:0] name,
+    input game_states game_state,
+    input savedata::name_t name,
     input logic sda_in,
     output logic sda_low,
     output logic scl_low,
@@ -30,6 +30,8 @@ module leaderboard (
     // The save data loaded from storage.
     savedata::savedata_t loaded_data;
     savedata::score_t new_score;
+    // Set once new_score has been inserted into new_save_data.
+    logic placed;
 
     save_load u_save_load (
         .clk(clk),
@@ -54,15 +56,16 @@ module leaderboard (
         // The leaderboard is shown in ascending order, so the shortest time is shown first.
 
         // Scan from top to bottom to find where the new score should go.
+        placed = 0;
         for (int i = 0; i < $size(new_save_data); i++) begin
             // Have we reached scores that are worse (longer) than this one?
-            if (new_score.score_time < new_save_data[i].score_time) begin
+            if (!placed && new_score.score_time < new_save_data[i].score_time) begin
                 // Move all scores down by one, and put the new score here.
                 for (int y = $size(new_save_data)-1; y > i; y--) begin
                     new_save_data[y] = new_save_data[y-1];
                 end
                 new_save_data[i] = new_score;
-                break;
+                placed = 1;
             end
         end
     end
@@ -75,6 +78,9 @@ module leaderboard (
             stored_already <= 0;
             if (~new_game) begin
                 loaded <= 0;
+                // Nothing is really loaded yet, but show the placeholder message from save_load
+                // until then.
+                current_save_data <= loaded_data.scores;
             end
         end  // Loads data from EEPROM 1st time.
         else if (~busy & ~loaded) begin
@@ -90,6 +96,12 @@ module leaderboard (
             save <= 1;
             current_save_data <= new_save_data;
             stored_already <= 1;
+        end
+
+        // Set this back to zero after dispatching the save command in case we need to send
+        // another save command later.
+        if (save) begin
+            save <= '0;
         end
     end
 
