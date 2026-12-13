@@ -46,6 +46,7 @@ package game_params;
     localparam MIN_Y_DISTANCE_TO_POTHOLES = 40;
     localparam BOTTOM_Y_DISTANCE_TO_CURR_Y = -40;
     localparam POTHOLE_BITS = 29;
+    localparam POTHOLE_SCREEN_BITS = 24;
 
     // Keyboard params.
     localparam ENTER_LOCATION = 27;

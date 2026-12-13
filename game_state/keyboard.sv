@@ -9,6 +9,7 @@ module keyboard (
     input logic left,
     input logic right,
     input logic press,
+    input logic start_keyboard,
     input logic [1:0] game_state,
     output logic [1:0] cursor_row,
     output logic [2:0] cursor_col,
@@ -28,12 +29,11 @@ module keyboard (
             end
             current_name_index <= 0;
         end
-        else if (frame_tick & game_state == win_game) begin
+        else if (frame_tick & game_state == win_game & start_keyboard) begin
             int row_tick;
             int col_tick;
             row_tick = 0;
             col_tick = 0;
-            // TODO: make sure this won't repeat.
             // If non enter key pressed adds key index to name.
             if (press & current_name_index <= 5 & ~enter
                     & ((cursor_row * 7) + cursor_col) != ENTER_LOCATION) begin

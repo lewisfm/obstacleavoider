@@ -7,7 +7,7 @@ module potholes (
     input logic frame_tick,
     input logic new_game,
     input logic [13:0] curr_y,
-    output pothole_t [MAX_POTHOLES - 1:0] pothole_positions
+    output logic [MAX_POTHOLES-1:0][POTHOLE_BITS-1:0] pothole_positions
 );
 
     logic [49:0] random_num;

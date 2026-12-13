@@ -9,24 +9,47 @@ module game_logic (
     input logic downInput,
     input logic turbo,
     input logic frame_tick,
-    output game_params::pothole_screen_t [MAX_POTHOLES - 1:0] pothole_positions,
+    inout logic sda,
+    output logic scl,
+    output logic [MAX_POTHOLES-1:0][POTHOLE_SCREEN_BITS-1:0] pothole_positions,
     output logic [1:0] game_state,
     output logic [3:0] minutes,
     output logic [5:0] seconds,
     output logic [9:0] car_x,
     output logic [3:0] scroll_speed,
-    output logic [6:0] health
+    output logic [6:0] health,
+    output logic [1:0] cursor_row,
+    output logic [2:0] cursor_col,
+    output logic [0:5][4:0] name,
+    output logic enter,
+    output logic [0:4][39:0] current_save_data
 );
 
     logic [6:0] dmg;
     logic [13:0] curr_y;
     logic new_game, is_hit, curr_input, finished, dead, pressed, game_tick;
     assign curr_input = leftInput | rightInput | upInput | downInput | turbo;
+    // Signal to start keyboard.
+    logic start_keyboard;
+
+    // Signal for the rising edge of a press, so presses are not double
+    // counted in keyboard.
+    logic press;
+    logic prev_turbo;
+    always_ff @(posedge clk) begin
+        if (rst | new_game) begin
+            prev_turbo <= 0;
+        end
+        else begin
+            prev_turbo <= turbo;    
+        end
+    end
+    assign press = turbo & ~prev_turbo;
 
     // So in-game logic only goes during the actual game
     assign game_tick = frame_tick && (game_state == in_game);
 
-    game_params::pothole_t pothole_positions_w;
+    logic [MAX_POTHOLES-1:0][POTHOLE_BITS-1:0] pothole_positions_w;
 
     convert_to_screen u_convert_to_screen (.curr_y(curr_y),
                                             .pothole_positions_w(pothole_positions_w),
@@ -57,8 +80,18 @@ module game_logic (
 
     
     // Leaderboard component
-    keyboard u_keyboard();
-    leaderboard u_leaderboard();
+    keyboard u_keyboard(.clk(clk), .rst(rst), .frame_tick(frame_tick),
+                            .new_game(new_game), .up(upInput), .down(downInput),
+                            .left(leftInput), .right(rightInput), .press(press),
+                            .start_keyboard(start_keyboard), 
+                            .game_state(game_state), .cursor_row(cursor_row), 
+                            .cursor_col(cursor_col), .name(name), .enter(enter));
+    leaderboard u_leaderboard(.clk(clk), .rst(rst), .sda(sda),
+                            .frame_tick(frame_tick),
+                            .new_game(new_game), .seconds(seconds), .scl(scl),
+                            .minutes(minutes), .start_keyboard(start_keyboard), 
+                            .game_state(game_state), .name(name), .enter(enter), 
+                            .current_save_data(current_save_data));
 
     
 

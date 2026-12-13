@@ -7,57 +7,95 @@ module leaderboard (
     // If they press the enter button they're done typing their name
     input logic enter,
     input logic new_game,
-    input logic up,
-    input logic down, 
-    input logic left,
-    input logic right,
     input logic [5:0] seconds,
     input logic [3:0] minutes,
-
-    input logic sda,
+    input logic [1:0] game_state,
+    input logic [0:5][4:0] name,
+    inout logic sda,
     output logic scl,
-    input game_state
-
+    output logic start_keyboard,
+    output logic [0:4][39:0] current_save_data
 );
 
     logic busy;
-    logic [0:5][6:0] name;
-    save_data_t [0:4] save_data;
-    save_data_t [0:4] loaded_data;
+    logic stored_already;
+    logic loaded;
     logic save;
-    logic start_keyboard;
+    logic sorted;
+    // State save data.
+    logic [0:4][39:0] next_save_data;
+    logic [0:4][39:0] loaded_data;
+    // Temporary wires to read/write struct member variables without yosys
+    // error.   
+    savedata::score_t save_data_if;
+    savedata::score_t save_data_temp;
 
-    // Sorting top 5 scores.
+    save_load u_save_load(.clk(clk), .reset(rst), .sda(sda), .scl(scl),
+                    .save_data(current_save_data), .loaded_data(loaded_data), 
+                    .busy(busy), .save(save));
+
+
+    // Sorting top 5 scores & next state logic.
     always_comb begin
+        sorted = 0;
+        next_save_data = current_save_data;
+        save_data_if = next_save_data[0];
+        save_data_temp = next_save_data[0];
         if (enter) begin
-            for (int i = 0; i < 5; i += 1) begin
-                if ((save_data[i].score_time >= (minutes * 60) + seconds) 
-                        | (i == 4)) begin
-                    for (int y = 1; y < i; y += 1) begin
-                        save_data[y - 1] = loaded_data[y];
+            for (int i = 0; i < 6; i += 1) begin
+                if (i != 5) begin
+                    save_data_if = next_save_data[i];
+                end
+                // better time then all before, add to end.
+                if (i == 5 & ~sorted) begin
+                    for (int y = 1; y < 5; y += 1) begin
+                        next_save_data[y - 1] = next_save_data[y];
                     end
-                    save_data[i].name = name;
-                    save_data[i].score_time = (minutes * 60) + seconds; 
+                    save_data_temp.player_name = name;
+                    save_data_temp.score_time = (minutes * 60) + seconds;
+                    next_save_data[4] = save_data_temp;
+                    sorted = 1;
+                end
+                else if ((save_data_if.score_time < (minutes * 60) + seconds) 
+                        & i != 0 & ~sorted) begin
+                    for (int y = 1; y < i; y += 1) begin
+                        next_save_data[y - 1] = next_save_data[y];
+                    end
+                    save_data_temp.player_name = name;
+                    save_data_temp.score_time = (minutes * 60) + seconds; 
+                    next_save_data[i - 1] = save_data_temp;
+                    sorted = 1;
                 end
             end
         end
     end
 
-    save_load u_save_load(.clk(clk), .reset(rst), .sda(sda), .scl(scl),
-            .save_data(save_data), .loaded_data(loaded_data), .busy(busy), 
-            .save(save));
-
+    // Assigning states
     always_ff @(posedge clk) begin
         if (rst | new_game) begin
             start_keyboard <= 0;
             save <= 0;
+            stored_already <= 0;
+            if (~new_game) begin
+                loaded <= 0;
+            end
         end
+        // Loads data from EEPROM 1st time.
+        else if (~busy & ~loaded) begin
+            current_save_data <= loaded_data;
+            loaded <= 1;
+        end
+        // Starts keyboard.
         else if (frame_tick & game_state == win_game) begin
             start_keyboard <= 1;
         end
-        if (frame_tick & game_state == win_game & start_keyboard & enter) begin
+        // If person is finished entering their name updates leaderboard
+        // to memory and to top.
+        if (frame_tick & game_state == win_game & start_keyboard & enter
+                & ~stored_already) begin
             save <= 1;
-            start_keyboard <= 1;
+            current_save_data <= next_save_data;
+            stored_already <= 1;
         end
     end
 
