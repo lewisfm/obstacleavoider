@@ -30,6 +30,8 @@ module is_hit (
     logic [7:0] i_frames;
     logic [4:0] check_frames;
 
+    game_params::pothole_t sel;
+
     always_ff @(posedge clk) begin
         if (rst | new_game) begin
             is_hit <= 0;
@@ -51,7 +53,13 @@ module is_hit (
             end
         end
         else if (check_frames > 0) begin
-            if (hits(pothole_positions[check_frames - 1], car_x, curr_y)) begin            
+            sel = '0;
+            for (int k = 0; k < MAX_POTHOLES; k++) begin
+                if (k == check_frames - 1) begin
+                    sel = pothole_positions[k];
+                end
+            end
+            if (hits(sel, car_x, curr_y)) begin
                 is_hit <= 1;
                 i_frames <= 1;
             end
