@@ -70,6 +70,9 @@ module potholes (
         if (rst | new_game) begin
             dist_since_last_pothole <= MIN_Y_DISTANCE_TO_POTHOLES;
             last_pothole_y <= 0;
+            pending_cols <= 0;
+            left_to_place <= 0;
+            row_y <= 0;
             for (int i = 0; i < MAX_POTHOLES; i += 1) begin
                 p = pothole_positions[i];
                 p.active = 0;
@@ -78,27 +81,28 @@ module potholes (
             end
         end
         else if (frame_tick & pending_cols > 0 & left_to_place > 0) begin
-                if (first_free_slot != 16 & first_pending_col != 16) begin
-                    p = pothole_positions[first_free_slot];
-                    p.active = 1;
-                    p.been_hit = 0;
-                    // Pothole size
-                    if (sizes[0] == 3) begin
-                        p.size = 2;
-                    end
-                    else begin
-                        p.size = sizes[0];
-                    end
-                    // Pothole x
-                    p.x = first_pending_col * 40 + jitter[0];
-                    // Pothole y
-                    p.y = row_y;
-                    // Reset last pothole info and increment counters.
-                    dist_since_last_pothole <= 0;
-                    last_pothole_y <= curr_y + TOP_Y_DISTANCE_TO_CURR_Y;
-                    pothole_positions[first_free_slot] <= p;
-                    left_to_place <= left_to_place - 1;
-                    pending_cols[first_pending_col] <= 0;
+            if (first_free_slot != 16 & first_pending_col != 16) begin
+                p = pothole_positions[first_free_slot];
+                p.active = 1;
+                p.been_hit = 0;
+                // Pothole size
+                if (sizes[0] == 3) begin
+                    p.size = 2;
+                end
+                else begin
+                    p.size = sizes[0];
+                end
+                // Pothole x
+                p.x = first_pending_col * 40 + jitter[0];
+                // Pothole y
+                p.y = row_y;
+                // Reset last pothole info and increment counters.
+                dist_since_last_pothole <= 0;
+                last_pothole_y <= curr_y + TOP_Y_DISTANCE_TO_CURR_Y;
+                pothole_positions[first_free_slot] <= p;
+                left_to_place <= left_to_place - 1;
+                pending_cols[first_pending_col] <= 0;
+            end
         end
         // Activation logic
         else if (frame_tick &
@@ -107,10 +111,9 @@ module potholes (
                 // 16 frames after being a far enough distance from last
                 // spawn, so y positions aren't deterministc.
                 & (random_num[5:2] == 3'b111)) begin
-                pending_cols <= cols;
-                left_to_place <= random_num[1:0];
-                row_y <= curr_y + TOP_Y_DISTANCE_TO_CURR_Y + POTHOLE_H2;
-            end
+            pending_cols <= cols;
+            left_to_place <= random_num[1:0];
+            row_y <= curr_y + TOP_Y_DISTANCE_TO_CURR_Y + POTHOLE_H2;
         end
         // Distance update
         else if (frame_tick) begin
