@@ -7,7 +7,7 @@ module potholes (
     input logic frame_tick,
     input logic new_game,
     input logic [13:0] curr_y,
-    output logic [MAX_POTHOLES-1:0][POTHOLE_BITS-1:0] pothole_positions
+    output pothole_t [MAX_POTHOLES - 1:0] pothole_positions
 );
 
     logic [49:0] random_num;
@@ -58,7 +58,7 @@ module potholes (
         // Finds last non active pothole slot.
         for (int y = 0; y < 16; y += 1) begin
             // Check if active.
-            if (~pothole_positions[y][POTHOLE_BITS - 1]) begin
+            if (~pothole_positions[y].active) begin
                 first_free_slot = y;
             end
         end
@@ -73,12 +73,7 @@ module potholes (
             pending_cols <= 0;
             left_to_place <= 0;
             row_y <= 0;
-            for (int i = 0; i < MAX_POTHOLES; i += 1) begin
-                p = pothole_positions[i];
-                p.active = 0;
-                p.been_hit = 0;
-                pothole_positions[i] <= p;
-            end
+            pothole_positions <= '0;
         end
         else if (frame_tick & pending_cols > 0 & left_to_place > 0) begin
             if (first_free_slot != 16 & first_pending_col != 16) begin
@@ -124,11 +119,10 @@ module potholes (
         // Logic to free potholes.
         if (frame_tick) begin
             for (int y = 0; y < MAX_POTHOLES; y += 1) begin
-                p = pothole_positions[y];
-                if (p.active & p.y <= curr_y + BOTTOM_Y_DISTANCE_TO_CURR_Y) begin
-                    p.active = 0;
-                    p.been_hit = 0;
-                     pothole_positions[y] <= p;
+                if (pothole_positions[y].active 
+                        & pothole_positions[y].y <= curr_y 
+                            + BOTTOM_Y_DISTANCE_TO_CURR_Y) begin
+                    pothole_positions[y] <= 0;
                 end
             end
         end

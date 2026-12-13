@@ -51,8 +51,9 @@ localparam color_t GRAY        = 6'b101010;
 localparam color_t PINK        = 6'b110011;
 
 // Screen dimensions
-localparam int SCREEN_WIDTH  = 480;
-localparam int SCREEN_HEIGHT = 640;
+localparam int SCREEN_WIDTH  = 640;
+localparam int SCREEN_HEIGHT = 480;
+localparam int CAR_SCREEN_Y = 380;
 
 
 //===========Sprites===========//
@@ -64,45 +65,73 @@ localparam int MAX_PALETTE_COLORS = 7;
 logic letter [0:26][0:399];
 // number array
 logic number [0:9][0:399];
+
+logic temp_letter [0:399];
+logic temp_number [0:399];
+
+
+task automatic load_letter(
+    input string filename,
+    input int index
+);
+    $readmemb(filename, temp_letter);
+
+    for (int i = 0; i < 400; i++)
+        letter[index][i] = temp_letter[i];
+endtask
+
+task automatic load_number(
+    input string filename,
+    input int index
+);
+    $readmemb(filename, temp_number);
+
+    for (int i = 0; i < 400; i++)
+        number[index][i] = temp_number[i];
+endtask
+
+
 initial begin
-    $readmemb("sprites/Numbers/colon.mem", letter[0]);
-    $readmemb("sprites/letters/A.mem", letter[1]);
-    $readmemb("sprites/letters/B.mem", letter[2]);
-    $readmemb("sprites/letters/C.mem", letter[3]);
-    $readmemb("sprites/letters/D.mem", letter[4]);
-    $readmemb("sprites/letters/E.mem", letter[5]);
-    $readmemb("sprites/letters/F.mem", letter[6]);
-    $readmemb("sprites/letters/G.mem", letter[7]);
-    $readmemb("sprites/letters/H.mem", letter[8]);
-    $readmemb("sprites/letters/I.mem", letter[9]);
-    $readmemb("sprites/letters/J.mem", letter[10]);
-    $readmemb("sprites/letters/K.mem", letter[11]);
-    $readmemb("sprites/letters/L.mem", letter[12]);
-    $readmemb("sprites/letters/M.mem", letter[13]);
-    $readmemb("sprites/letters/N.mem", letter[14]);
-    $readmemb("sprites/letters/O.mem", letter[15]);
-    $readmemb("sprites/letters/P.mem", letter[16]);
-    $readmemb("sprites/letters/Q.mem", letter[17]);
-    $readmemb("sprites/letters/R.mem", letter[18]);
-    $readmemb("sprites/letters/S.mem", letter[19]);
-    $readmemb("sprites/letters/T.mem", letter[20]);
-    $readmemb("sprites/letters/U.mem", letter[21]);
-    $readmemb("sprites/letters/V.mem", letter[22]);
-    $readmemb("sprites/letters/W.mem", letter[23]);
-    $readmemb("sprites/letters/X.mem", letter[24]);
-    $readmemb("sprites/letters/Y.mem", letter[25]);
-    $readmemb("sprites/letters/Z.mem", letter[26]);
-    $readmemb("sprites/Numbers/0.mem", number[0]);
-    $readmemb("sprites/Numbers/1.mem", number[1]);
-    $readmemb("sprites/Numbers/2.mem", number[2]);
-    $readmemb("sprites/Numbers/3.mem", number[3]);
-    $readmemb("sprites/Numbers/4.mem", number[4]);
-    $readmemb("sprites/Numbers/5.mem", number[5]);
-    $readmemb("sprites/Numbers/6.mem", number[6]);
-    $readmemb("sprites/Numbers/7.mem", number[7]);
-    $readmemb("sprites/Numbers/8.mem", number[8]);
-    $readmemb("sprites/Numbers/9.mem", number[9]);
+    load_letter("sprites/letters/A.mem", 1);
+    load_letter("sprites/letters/B.mem", 2);
+    load_letter("sprites/letters/C.mem", 3);
+    load_letter("sprites/letters/D.mem", 4);
+    load_letter("sprites/letters/E.mem", 5);
+    load_letter("sprites/letters/F.mem", 6);
+    load_letter("sprites/letters/G.mem", 7);
+    load_letter("sprites/letters/H.mem", 8);
+    load_letter("sprites/letters/I.mem", 9);
+    load_letter("sprites/letters/J.mem", 10);
+    load_letter("sprites/letters/K.mem", 11);
+    load_letter("sprites/letters/L.mem", 12);
+    load_letter("sprites/letters/M.mem", 13);
+    load_letter("sprites/letters/N.mem", 14);
+    load_letter("sprites/letters/O.mem", 15);
+    load_letter("sprites/letters/P.mem", 16);
+    load_letter("sprites/letters/Q.mem", 17);
+    load_letter("sprites/letters/R.mem", 18);
+    load_letter("sprites/letters/S.mem", 19);
+    load_letter("sprites/letters/T.mem", 20);
+    load_letter("sprites/letters/U.mem", 21);
+    load_letter("sprites/letters/V.mem", 22);
+    load_letter("sprites/letters/W.mem", 23);
+    load_letter("sprites/letters/X.mem", 24);
+    load_letter("sprites/letters/Y.mem", 25);
+    load_letter("sprites/letters/Z.mem", 26);
+    load_number("sprites/Numbers/colon.mem", 0);
+    load_number("sprites/Numbers/0.mem", 0);
+    load_number("sprites/Numbers/1.mem", 1);
+    load_number("sprites/Numbers/2.mem", 2);
+    load_number("sprites/Numbers/3.mem", 3);
+    load_number("sprites/Numbers/4.mem", 4);
+    load_number("sprites/Numbers/5.mem", 5);
+    load_number("sprites/Numbers/6.mem", 6);
+    load_number("sprites/Numbers/7.mem", 7);
+    load_number("sprites/Numbers/8.mem", 8);
+    load_number("sprites/Numbers/9.mem", 9);
 end
+
+
 // Car sprite
 localparam int CAR_WIDTH  = 80;
 localparam int CAR_HEIGHT = 160;
@@ -233,14 +262,19 @@ endfunction
 
 function automatic color_t render_playing();
 
+    point car_screen_pos;
+
     color_t color;
 
     color = playing_background();
     color = playing_potholes(color);
 
     // Place car over background and potholes.
+
+    car_screen_pos = car_pos;
+    car_screen_pos.y = CAR_SCREEN_Y;
     color = place_sprite(
-        car_pos,
+        car_screen_pos,
         CAR_WIDTH,
         CAR_HEIGHT,
         color,
@@ -257,18 +291,33 @@ endfunction
 
 function automatic color_t playing_background();
 
-    if ((pixel.x < 100 || pixel.x > 380) & (pixel.y % 2 == 0))
-        if (pixel.x % 2 == 1)
-        return GREEN;
-        else 
-        return DIRTY_GREEN;
-    else if (((pixel.x < 100 || pixel.x > 380) & (pixel.y % 2 == 1)))
-        if (pixel.x % 2 == 1)
-        return LIGHT_GREEN;
+    int relative_y;
+
+    if (pixel.x > 480)
+        return BLACK;
+
+    // Yellow lines
+    relative_y = (int'(pixel.y) + int'(car_pos.y)) % 40;
+
+    if (
+        pixel.x >= 238 &&
+        pixel.x < 242 &&
+        relative_y < 20
+    )
+        return YELLOW;
+
+    // Grass
+    if (pixel.x < 100 || pixel.x > 380) begin
+
+        if ((pixel.y / 4) % 2 == 1)
+            return GREEN;
         else
-        return DARK_GREEN;
-    else 
-        return GRAY;
+            return DIRTY_GREEN;
+
+    end
+
+    // Road
+    return GRAY;
 
 endfunction
 
@@ -279,9 +328,9 @@ function automatic color_t playing_potholes(input color_t prev_color);
 
         if (
             pixel.x >= pothole_pos[i].x &&
-            pixel.x < pothole_pos[i].x + 20 &&
+            pixel.x < pothole_pos[i].x + 30 &&
             pixel.y >= pothole_pos[i].y &&
-            pixel.y < pothole_pos[i].y + 20
+            pixel.y < pothole_pos[i].y + 30
         ) begin
             return BROWN;
         end
@@ -294,35 +343,31 @@ endfunction
 
 
 function automatic color_t playing_stats(input color_t prev_color);
- color_t color;
+    color_t color;
+
     color = prev_color;
-    if (pixel.y > 500)
-        return BLACK;
-    else
-        // minutes
-        if (minutes > 9)
-            color = render_letter(prev_color, WHITE,190, 550, number[1]);
-        else
-            color = render_letter(prev_color, WHITE, 190, 550, number[0]);
-        // colon
-        color = render_letter(prev_color, WHITE,210 ,550 , letter[0]);
-        // seconds
-        if (seconds > 49)
-            color = render_letter(prev_color, WHITE,230 ,550 , number[5]);
-        else if (seconds > 39)
-            color = render_letter(prev_color, WHITE,230 ,550 , number[4]);
-        else if (seconds > 19)
-            color = render_letter(prev_color, WHITE,230 ,550 , number[3]);
-        else if (seconds > 10)
-            color = render_letter(prev_color, WHITE,230 ,550 , number[2]);
-        else if (seconds > 9)
-            color = render_letter(prev_color, WHITE,230 ,550 , number[1]);
-        else
-            color = render_letter(prev_color, WHITE,230 ,550 , number[0]);
 
-        color = render_letter(prev_color, WHITE,250 ,550 , number[seconds % 10]);
+    // Minutes: tens digit
+    color = render_letter(color, WHITE, 530, 50,
+                            number[minutes / 10]);
+
+    // Minutes: ones digit
+    color = render_letter(color, WHITE, 550, 50,
+                            number[minutes % 10]);
+
+    // Colon
+    color = render_letter(color, WHITE, 570, 50,
+                            letter[0]);
+
+    // Seconds: tens digit
+    color = render_letter(color, WHITE, 590, 50,
+                            number[seconds / 10]);
+
+    // Seconds: ones digit
+    color = render_letter(color, WHITE, 610, 50,
+                            number[seconds % 10]);
+
     return color;
-
 endfunction
 
 

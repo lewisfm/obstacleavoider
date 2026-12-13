@@ -53,6 +53,9 @@ module xy_speed (
                         y_speed + Y_ACCEL;
         end
         // Settle to cruise speed.
+        else if (y_speed == CRUISE_Y_SPEED) begin
+            next_y = y_speed;
+        end
         else begin
             next_y = (y_speed >= CRUISE_Y_SPEED) ? 
                         y_speed - Y_ACCEL :
