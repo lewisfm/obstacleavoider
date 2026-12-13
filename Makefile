@@ -1,6 +1,6 @@
 # Broken files that don't compile in iverilog, these are renamed to have a period at the start so
 # apio doesn't pick them up.
-BROKEN := VGA_clock.sv VGA_renderer.sv top.sv game_state/game_state_tb.sv game_state/game_logic.sv
+BROKEN := VGA_clock.sv VGA_renderer.sv top.sv game_state/game_state_tb.sv
 BUILD := _build/default
 SOURCES := $(shell find . -name '*.sv' -o -name '*.svh')
 TOP := top
