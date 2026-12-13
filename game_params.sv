@@ -8,7 +8,7 @@ package game_params;
     localparam FINISH_Y = 16000;
     localparam MIN_Y = 0;
     localparam SCREEN_H = 480;
-    localparam CAR_Y = 400;
+    localparam logic [9:0] CAR_Y = 300;
     localparam TRACK_LEN = 16000;
     localparam TOP_Y_DISTANCE_TO_CURR_Y = 440;
 
@@ -17,7 +17,7 @@ package game_params;
 
     // Health + hit logic
     localparam MAX_HEALTH = 100;
-    localparam HIT_COOLDOWN = 60; 
+    localparam HIT_COOLDOWN = 60;
 
     // Speed
     localparam MAX_X_SPEED = 3;
@@ -27,7 +27,7 @@ package game_params;
     localparam MAX_Y_SPEED_TURBO = 8;
     localparam CRUISE_Y_SPEED = 2;
     typedef logic signed [5:0] speed_t;
-    
+
     // Acceleration
     localparam X_ACCEL = 6;
     localparam Y_ACCEL = 3;
@@ -42,7 +42,7 @@ package game_params;
     localparam logic [5:0] POTHOLE_H2 = 20;   // already there
     localparam CAR_W = 5;
     localparam CAR_H = 5;
-    localparam MAX_POTHOLES = 16;
+    localparam MAX_POTHOLES = 2;
     localparam MIN_Y_DISTANCE_TO_POTHOLES = 40;
     localparam BOTTOM_Y_DISTANCE_TO_CURR_Y = -80;
 
@@ -64,18 +64,17 @@ package game_params;
     // Screen pothole struct
     typedef struct packed {
         logic active;
-        logic [1:0] size;
-        logic [9:0] x;
+        logic signed [10:0] size;
+        logic signed [10:0] x;
         logic signed [10:0] y;
     } pothole_screen_t;
 
     // Game states
     typedef enum logic [1:0] {
-        start_screen = 2'b00, 
-        in_game = 2'b01, 
+        start_screen = 2'b00,
+        in_game = 2'b01,
         lose_game = 2'b10,
         win_game = 2'b11
     } game_states;
 
 endpackage
-

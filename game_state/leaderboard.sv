@@ -15,7 +15,7 @@ module leaderboard (
     output logic sda_low,
     output logic scl_low,
     output logic start_keyboard,
-    output savedata::score_t [0:4] current_save_data
+    output savedata::savedata_t current_save_data
 );
 
     logic busy;
@@ -39,7 +39,7 @@ module leaderboard (
         .sda_in(sda_in),
         .sda_low(sda_low),
         .scl_low(scl_low),
-        .save_data({current_save_data, 8'b0}),
+        .save_data(current_save_data),
         .loaded_data(loaded_data),
         .busy(busy),
         .save(save)
@@ -80,11 +80,11 @@ module leaderboard (
                 loaded <= 0;
                 // Nothing is really loaded yet, but show the placeholder message from save_load
                 // until then.
-                current_save_data <= loaded_data.scores;
+                current_save_data <= loaded_data;
             end
         end  // Loads data from EEPROM 1st time.
         else if (~busy & ~loaded) begin
-            current_save_data <= loaded_data.scores;
+            current_save_data <= loaded_data;
             loaded <= 1;
         end  // Starts keyboard.
         else if (frame_tick & game_state == win_game) begin

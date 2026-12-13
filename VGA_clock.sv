@@ -1,4 +1,4 @@
-module mypull(
+module vga_pll(
 	input  clock_in,
 	output clock_out,
 	output locked

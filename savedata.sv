@@ -80,11 +80,11 @@ package savedata;
     // Save data which is used when loading fails.
     localparam savedata_t FAIL_DATA = {
         {
-            {name("ERROR"), 10'd1},
-            {name("CANT"), 10'd2},
-            {name("TALK"), 10'd3},
-            {name("TO"), 10'd4},
-            {name("EEPROM"), 10'd5}
+            {name("ERROR"), 10'd1023},
+            {name("CANT"), 10'd1023},
+            {name("TALK"), 10'd1023},
+            {name("TO"), 10'd1023},
+            {name("EEPROM"), 10'd1023}
         },
         8'b0
     };
@@ -92,11 +92,11 @@ package savedata;
     // Save data which is used before data is ready.
     localparam savedata_t EMPTY_DATA = {
         {
-            {name("LDRBRD"), 10'd1},
-            {name("IS NOT"), 10'd2},
-            {name("READY"), 10'd3},
-            {name("PLEASE"), 10'd4},
-            {name("WAIT"), 10'd5}
+            {name("LDRBRD"), 10'd1023},
+            {name("IS NOT"), 10'd1023},
+            {name("READY"), 10'd1023},
+            {name("PLEASE"), 10'd1023},
+            {name("WAIT"), 10'd1023}
         },
         8'b0
     };

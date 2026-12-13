@@ -1,2 +1,30 @@
-set_io -pullup yes sda 4
-set_io -pullup yes scl 3
+set_io -pullup yes sda 21
+set_io -pullup yes scl 12
+
+set_io rgb[0] 4 # blu0
+set_io rgb[1] 3 # blu1
+set_io rgb[2] 48 # grn0
+set_io rgb[3] 47 # grn1
+set_io rgb[4] 46 # red0
+set_io rgb[5] 2 # red1
+
+set_io buttons[0] 27
+set_io buttons[1] 32
+set_io buttons[2] 31
+set_io buttons[3] 37
+set_io buttons[4] 9
+set_io buttons[5] 11
+set_io buttons[6] 18
+set_io buttons[7] 19
+
+set_io controller_clock 26
+set_io ctrl_latch 25
+set_io ctrl_data 23
+
+set_io hsync 44
+set_io vsync 6
+set_io clock 13
+set_io vga_clk 28
+set_io -pullup yes reset 38
+
+set_io frame_tick 43

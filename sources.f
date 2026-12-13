@@ -6,6 +6,7 @@ top.sv
 VGA_clock.sv
 VGA_renderer.sv
 VGA_sync.sv
+input.sv
 game_state/car.sv
 game_state/convert_to_screen.sv
 game_state/game_logic.sv
