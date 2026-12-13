@@ -393,13 +393,13 @@ function automatic color_t leaderboard_text(input color_t prev_color);
     color = prev_color;
     for(int i = 0; i < 5; i++) begin
         // ranking
-        color = render_letter(prev_color, WHITE,180,((2*40)+230), number[i+1]);
-        color = render_letter(prev_color, WHITE,200,((2*40)+230), letter[1]);
-        color = render_letter(prev_color, WHITE,220,((2*40)+230), letter[1]);
-        color = render_letter(prev_color, WHITE,240,((2*40)+230), letter[1]);
-        color = render_letter(prev_color, WHITE,260,((2*40)+230), letter[1]);
-        color = render_letter(prev_color, WHITE,280,((2*40)+230), letter[1]);
-        color = render_letter(prev_color, WHITE,300,((2*40)+230), letter[1]);
+        color = render_letter(prev_color, WHITE,180,((2*40)+150), number[i+1]);
+        color = render_letter(prev_color, WHITE,200,((2*40)+150), letter[1]);
+        color = render_letter(prev_color, WHITE,220,((2*40)+150), letter[1]);
+        color = render_letter(prev_color, WHITE,240,((2*40)+150), letter[1]);
+        color = render_letter(prev_color, WHITE,260,((2*40)+150), letter[1]);
+        color = render_letter(prev_color, WHITE,280,((2*40)+150), letter[1]);
+        color = render_letter(prev_color, WHITE,300,((2*40)+150), letter[1]);
     end
     return color;
 endfunction
