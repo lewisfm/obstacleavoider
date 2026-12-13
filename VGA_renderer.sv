@@ -23,6 +23,8 @@ typedef logic [5:0] color_t;
 module VGA_render(
     input logic columns,
     input logic video,
+    input logic [3:0] minutes,
+    input logic [5:0] seconds,
     input point car_pos,
     input point [2:0] pothole_pos,
     input savedata_t savedata,
@@ -87,6 +89,19 @@ logic sprite_X [0:399];
 logic sprite_Y [0:399];
 logic sprite_Z [0:399];
 
+// number sprites
+logic sprite_0 [0:399];
+logic sprite_1 [0:399];
+logic sprite_2 [0:399];
+logic sprite_3 [0:399];
+logic sprite_4 [0:399];
+logic sprite_5 [0:399];
+logic sprite_6 [0:399];
+logic sprite_7 [0:399];
+logic sprite_8 [0:399];
+logic sprite_9 [0:399];
+
+
 initial begin
     $readmemb("sprites/letters/A.mem", sprite_A);
     $readmemb("sprites/letters/B.mem", sprite_B);
@@ -114,6 +129,16 @@ initial begin
     $readmemb("sprites/letters/X.mem", sprite_X);
     $readmemb("sprites/letters/Y.mem", sprite_Y);
     $readmemb("sprites/letters/Z.mem", sprite_Z);
+    $readmemb("sprites/Numbers/0.mem", sprite_0);
+    $readmemb("sprites/Numbers/1.mem", sprite_1);
+    $readmemb("sprites/Numbers/2.mem", sprite_2);
+    $readmemb("sprites/Numbers/3.mem", sprite_3);
+    $readmemb("sprites/Numbers/4.mem", sprite_4);
+    $readmemb("sprites/Numbers/5.mem", sprite_5);
+    $readmemb("sprites/Numbers/6.mem", sprite_6);
+    $readmemb("sprites/Numbers/7.mem", sprite_7);
+    $readmemb("sprites/Numbers/8.mem", sprite_8);
+    $readmemb("sprites/Numbers/9.mem", sprite_9);
 end
 
 // Car sprite
@@ -268,9 +293,17 @@ endfunction
 
 function automatic color_t playing_background();
 
-    if (pixel.x < 100 || pixel.x > 380)
+    if ((pixel.x < 100 || pixel.x > 380) & (pixel.y % 2 == 0))
+        if (pixel.x % 2 == 1)
         return GREEN;
-    else
+        else 
+        return DIRTY_GREEN;
+    else if (((pixel.x < 100 || pixel.x > 380) & (pixel.y % 2 == 1)))
+        if (pixel.x % 2 == 1)
+        return LIGHT_GREEN;
+        else
+        return DARK_GREEN;
+    else 
         return GRAY;
 
 endfunction
@@ -297,11 +330,11 @@ endfunction
 
 
 function automatic color_t playing_stats(input color_t prev_color);
-
+ color_t color;
     if (pixel.y > 500)
         return BLACK;
-
-    return prev_color;
+    else
+    return color;
 
 endfunction
 
@@ -326,6 +359,7 @@ endfunction
 
 
 function automatic color_t leaderboard_text(input color_t prev_color);
+
     return prev_color;
 endfunction
 
@@ -350,30 +384,41 @@ endfunction
 
 
 function automatic color_t gameover_text(input color_t prev_color);
-    return prev_color;
+    color_t color;
+    
+    color = render_letter(prev_color, WHITE, 150, 320, sprite_G);
+    color = render_letter(prev_color, WHITE, 170, 320, sprite_A);
+    color = render_letter(prev_color, WHITE, 190, 320, sprite_M);
+    color = render_letter(prev_color, WHITE, 210, 320, sprite_E);
+    // 20 pixel space inbetween words
+    color = render_letter(prev_color, WHITE, 250, 320, sprite_O);
+    color = render_letter(prev_color, WHITE, 270, 320, sprite_V);
+    color = render_letter(prev_color, WHITE, 290, 320, sprite_E);
+    color = render_letter(prev_color, WHITE, 310, 320, sprite_R);
+    return color;
 endfunction
 
 
 //===========Main Logic===========//
 
 always_comb begin
+    if (video)
+        case (state)
 
-    case (state)
+            Menu:
+                rgb = render_menu();
 
-        Menu:
-            rgb = render_menu();
+            Playing:
+                rgb = render_playing();
 
-        Playing:
-            rgb = render_playing();
+            Leaderboard:
+                rgb = render_leaderboard();
 
-        Leaderboard:
-            rgb = render_leaderboard();
+            Gameover:
+                rgb = render_gameover();
 
-        Gameover:
-            rgb = render_gameover();
-
-        default:
-            rgb = BLACK;
+            default:
+                rgb = BLACK;
 
     endcase
 

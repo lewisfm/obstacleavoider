@@ -29,6 +29,8 @@ module VGA_renderer_tb;
         .car_pos(car_pos),
         .pothole_pos(pothole_pos),
         .savedata(savedata),
+        .minutes(minutes),
+        .seconds(seconds),
         .pixel(pixel),
         .state(state),
         .rgb(rgb)
