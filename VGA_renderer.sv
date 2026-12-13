@@ -100,6 +100,8 @@ logic sprite_6 [0:399];
 logic sprite_7 [0:399];
 logic sprite_8 [0:399];
 logic sprite_9 [0:399];
+// colon sprite
+logic sprite_colon[0:399];
 
 
 initial begin
@@ -139,6 +141,7 @@ initial begin
     $readmemb("sprites/Numbers/7.mem", sprite_7);
     $readmemb("sprites/Numbers/8.mem", sprite_8);
     $readmemb("sprites/Numbers/9.mem", sprite_9);
+    $readmemb("sprites/Numbers/colon.mem", sprite_colon);
 end
 
 // Car sprite
@@ -256,9 +259,11 @@ function automatic color_t menu_text(input color_t prev_color);
 
     color = prev_color;
 
-    color = render_letter(color, PINK, 100, 100, sprite_A);
-    color = render_letter(color, PINK, 120, 100, sprite_B);
-    color = render_letter(color, PINK, 140, 100, sprite_C);
+    color = render_letter(color, PINK, 100, 100, sprite_S);
+    color = render_letter(color, PINK, 120, 100, sprite_T);
+    color = render_letter(color, PINK, 140, 100, sprite_A);
+    color = render_letter(color, PINK, 160, 100, sprite_R);
+    color = render_letter(color, PINK, 180, 100, sprite_T);
 
     return color;
 
@@ -334,7 +339,48 @@ function automatic color_t playing_stats(input color_t prev_color);
     if (pixel.y > 500)
         return BLACK;
     else
-    return color;
+        // minutes
+        if (minutes > 9)
+            color = render_letter(prev_color, WHITE,190, 550, sprite_1);
+        else
+            color = render_letter(prev_color, WHITE, 190, 550, sprite_0);
+        // colon
+        color = render_letter(prev_color, WHITE,210 ,550 , sprite_colon);
+        // seconds
+        if (seconds > 49)
+            color = render_letter(prev_color, WHITE,230 ,550 , sprite_5);
+        else if (seconds > 39)
+            color = render_letter(prev_color, WHITE,230 ,550 , sprite_4);
+        else if (seconds > 19)
+            color = render_letter(prev_color, WHITE,230 ,550 , sprite_3);
+        else if (seconds > 10)
+            color = render_letter(prev_color, WHITE,230 ,550 , sprite_2);
+        else if (seconds > 9)
+            color = render_letter(prev_color, WHITE,230 ,550 , sprite_1);
+        else
+            color = render_letter(prev_color, WHITE,230 ,550 , sprite_0);
+        if (((seconds - 9) % 10) == 0)
+            color = render_letter(prev_color, WHITE,250 ,550 , sprite_9);
+        else if (((seconds - 8) % 10) == 0)
+            color = render_letter(prev_color, WHITE,250 ,550 , sprite_8);
+        else if (((seconds - 7) % 10) == 0)
+            color = render_letter(prev_color, WHITE,250 ,550 , sprite_7);
+        else if (((seconds - 6) % 10) == 0)
+            color = render_letter(prev_color, WHITE,250 ,550 , sprite_6);
+        else if (((seconds - 5) % 10) == 0)
+            color = render_letter(prev_color, WHITE,250 ,550 , sprite_5);
+        else if (((seconds - 4) % 10) == 0)
+            color = render_letter(prev_color, WHITE,250 ,550 , sprite_4);
+        else if (((seconds - 3) % 10) == 0)
+            color = render_letter(prev_color, WHITE,250 ,550 , sprite_3);
+        else if (((seconds - 2) % 10) == 0)
+            color = render_letter(prev_color, WHITE,250 ,550 , sprite_2);
+        else if (((seconds - 1) % 10) == 0)
+            color = render_letter(prev_color, WHITE,250 ,550 , sprite_1);
+        else
+            color = render_letter(prev_color, WHITE,250 ,550 , sprite_0);
+        
+    return prev_color;
 
 endfunction
 
@@ -386,16 +432,16 @@ endfunction
 function automatic color_t gameover_text(input color_t prev_color);
     color_t color;
     
-    color = render_letter(prev_color, WHITE, 150, 320, sprite_G);
-    color = render_letter(prev_color, WHITE, 170, 320, sprite_A);
-    color = render_letter(prev_color, WHITE, 190, 320, sprite_M);
-    color = render_letter(prev_color, WHITE, 210, 320, sprite_E);
+    color = render_letter(prev_color, WHITE, 150, 300, sprite_G);
+    color = render_letter(prev_color, WHITE, 170, 300, sprite_A);
+    color = render_letter(prev_color, WHITE, 190, 300, sprite_M);
+    color = render_letter(prev_color, WHITE, 210, 300, sprite_E);
     // 20 pixel space inbetween words
-    color = render_letter(prev_color, WHITE, 250, 320, sprite_O);
-    color = render_letter(prev_color, WHITE, 270, 320, sprite_V);
-    color = render_letter(prev_color, WHITE, 290, 320, sprite_E);
-    color = render_letter(prev_color, WHITE, 310, 320, sprite_R);
-    return color;
+    color = render_letter(prev_color, WHITE, 250, 300, sprite_O);
+    color = render_letter(prev_color, WHITE, 270, 300, sprite_V);
+    color = render_letter(prev_color, WHITE, 290, 300, sprite_E);
+    color = render_letter(prev_color, WHITE, 310, 300, sprite_R);
+    return prev_color;
 endfunction
 
 
@@ -419,8 +465,8 @@ always_comb begin
 
             default:
                 rgb = BLACK;
-
     endcase
+    else rgb =BLACK;
 
 end
 
