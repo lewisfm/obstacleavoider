@@ -11,6 +11,9 @@ module potholes (
 );
 
     logic [49:0] random_num;
+    logic [1:0] left_to_place;
+    logic [15:0] pending_cols;
+    logic [13:0] row_y;
     
     logic [13:0] dist_since_last_pothole, last_pothole_y;
     game_params::pothole_t p;
@@ -40,6 +43,27 @@ module potholes (
         cols = random_num[15:0] & random_num[31:16] & random_num[46:31];
     end
 
+    // Logic to find next column to place the pothole.
+    logic [4:0] first_free_slot, first_pending_col;
+    always_comb begin
+        // Flags to show if there are no possible cols.
+        first_pending_col = 16;
+        first_free_slot= 16;
+        // Finds last pending column.
+        for (int i = 0; i < 16; i += 1) begin
+            if (pending_cols[i]) begin
+                first_pending_col = i;
+            end
+        end
+        // Finds last non active pothole slot.
+        for (int y = 0; y < 16; y += 1) begin
+            // Check if active.
+            if (~pothole_positions[y][POTHOLE_BITS - 1]) begin
+                first_free_slot = y;
+            end
+        end
+    end
+
 
     always_ff @(posedge clk) begin
         // Restart logic
@@ -53,6 +77,29 @@ module potholes (
                 pothole_positions[i] <= p;
             end
         end
+        else if (frame_tick & pending_cols > 0 & left_to_place > 0) begin
+                if (first_free_slot != 16 & first_pending_col != 16) begin
+                    p = pothole_positions[first_free_slot];
+                    p.active = 1;
+                    p.been_hit = 0;
+                    // Pothole size
+                    if (sizes[0] == 3) begin
+                        p.size = 2;
+                    end
+                    else begin
+                        p.size = sizes[0];
+                    end
+                    // Pothole x
+                    p.x = first_pending_col * 40 + jitter[0];
+                    // Pothole y
+                    p.y = row_y;
+                    // Reset last pothole info and increment counters.
+                    dist_since_last_pothole <= 0;
+                    last_pothole_y <= curr_y + TOP_Y_DISTANCE_TO_CURR_Y;
+                    pothole_positions[first_free_slot] <= p;
+                    left_to_place <= left_to_place - 1;
+                    pending_cols[first_pending_col] <= 0;
+        end
         // Activation logic
         else if (frame_tick &
                 dist_since_last_pothole >= MIN_Y_DISTANCE_TO_POTHOLES 
@@ -60,40 +107,9 @@ module potholes (
                 // 16 frames after being a far enough distance from last
                 // spawn, so y positions aren't deterministc.
                 & (random_num[5:2] == 3'b111)) begin
-            int count;
-            int num_placed;
-            count = 0;
-            num_placed = 0;
-            for (int i = 0; i < 16; i += 1) begin
-                logic placed;
-                placed = 0;
-                if (cols[i] && num_placed <= random_num[1:0]) begin
-                    for (int y = 0; y < MAX_POTHOLES; y += 1) begin
-                        p = pothole_positions[y];
-                        if (~placed && y >= count && ~p.active) begin
-                            p.active = 1;
-                            p.been_hit = 0;
-                            // Pothole size
-                            if (sizes[num_placed] == 3) begin
-                                p.size = 2;
-                            end
-                            else begin
-                                p.size = sizes[num_placed];
-                            end
-                            // Pothole x
-                            p.x = i * 40 + jitter[num_placed];
-                            // Pothole y
-                            p.y = curr_y + TOP_Y_DISTANCE_TO_CURR_Y + POTHOLE_H2;
-                            // Reset last pothole info and increment counters.
-                            dist_since_last_pothole <= 0;
-                            last_pothole_y <= curr_y + TOP_Y_DISTANCE_TO_CURR_Y;
-                            pothole_positions[y] <= p;
-                            placed = 1;
-                            count = y + 1;
-                            num_placed = num_placed + 1;
-                        end
-                    end
-                end
+                pending_cols <= cols;
+                left_to_place <= random_num[1:0];
+                row_y <= curr_y + TOP_Y_DISTANCE_TO_CURR_Y + POTHOLE_H2;
             end
         end
         // Distance update
