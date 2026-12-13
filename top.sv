@@ -74,6 +74,9 @@ module top (
     savedata::savedata_t save_data;
 
     logic locked;
+    // Hold the game in reset until the PLL output is stable.
+    logic rst;
+    assign rst = reset | !locked;
 SB_PLL40_CORE #(
 		.FEEDBACK_PATH("SIMPLE"),
 		.DIVR(4'b0000),		// DIVR =  0
@@ -117,7 +120,7 @@ SB_PLL40_CORE #(
     // TODO: leaderboard and keyboard input, will probably be outputs here.
     game_logic u_game_logic (
         .clk(vga_clk),
-        .rst(reset),
+        .rst(rst),
         .leftInput(left),
         .rightInput(right),
         .upInput(up),
