@@ -380,7 +380,7 @@ function automatic color_t playing_stats(input color_t prev_color);
         else
             color = render_letter(prev_color, WHITE,250 ,550 , sprite_0);
         
-    return prev_color;
+    return color;
 
 endfunction
 
@@ -441,7 +441,7 @@ function automatic color_t gameover_text(input color_t prev_color);
     color = render_letter(prev_color, WHITE, 270, 300, sprite_V);
     color = render_letter(prev_color, WHITE, 290, 300, sprite_E);
     color = render_letter(prev_color, WHITE, 310, 300, sprite_R);
-    return prev_color;
+    return color;
 endfunction
 
 
