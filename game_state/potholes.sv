@@ -73,10 +73,7 @@ module potholes (
             pending_cols <= 0;
             left_to_place <= 0;
             row_y <= 0;
-            for (int i = 0; i < MAX_POTHOLES; i += 1) begin
-                pothole_positions[i].active <= 0;
-                pothole_positions[i].been_hit <= 0;
-            end
+            pothole_positions <= '0;
         end
         else if (frame_tick & pending_cols > 0 & left_to_place > 0) begin
             if (first_free_slot != 16 & first_pending_col != 16) begin
@@ -125,7 +122,6 @@ module potholes (
                 if (pothole_positions[y].active 
                         & pothole_positions[y].y <= curr_y 
                             + BOTTOM_Y_DISTANCE_TO_CURR_Y) begin
-                    pothole_positions[y].active <= 0;
                     pothole_positions[y] <= 0;
                 end
             end

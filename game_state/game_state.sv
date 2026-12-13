@@ -43,13 +43,41 @@ module game_state (
     // next state logic.
     always_comb begin
         case (current_state)
-            start_screen: next_state = pressed ? in_game : start_screen;
-            in_game: next_state = dead ? lose_game :
-                                    (finished ? win_game  : in_game);
-            lose_game,
-            win_game: next_state = (counter >= END_DELAY && pressed && enter) ?
-                                        start_screen :
-                                        current_state;
+            start_screen: begin
+                if (pressed) begin
+                    next_state = in_game;
+                end
+                else begin
+                    next_state = start_screen;
+                end
+            end
+            in_game: begin
+                if (dead) begin
+                    next_state = lose_game;
+                end
+                else if (finished) begin
+                    next_state = win_game;
+                end
+                else begin
+                    next_state = in_game;
+                end
+            end
+            lose_game: begin
+                if (counter >= END_DELAY && pressed) begin
+                    next_state = start_screen;
+                end
+                else begin
+                    next_state = current_state;
+                end
+            end
+            win_game: begin
+                if (counter >= END_DELAY && pressed && enter) begin
+                    next_state = start_screen;
+                end
+                else begin
+                    next_state = current_state;
+                end
+            end
             default: next_state = current_state;
         endcase
         game_state = current_state;
