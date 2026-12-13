@@ -7,7 +7,9 @@ module VGA_renderer_tb;
     // Inputs to VGA_render
     logic columns;
     logic video;
-
+    logic [3:0] minutes;
+    logic [5:0] seconds;
+    
     point car_pos;
     point [2:0] pothole_pos;
 
