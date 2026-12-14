@@ -157,7 +157,8 @@ typedef struct packed {
 // logic [7:0] sprite_mem [0:MAX_SPRITE_BYTES-1];
 logic [4:0] car_rom [0: (61*103)-1];
 logic [1:0] pothole_rom [0: (45*40)-1];
-color_t palette_mem [0:MAX_PALETTE_COLORS-1];
+// Indexed starting at 1 because color 0 is alpha.
+color_t palette_mem [1:MAX_PALETTE_COLORS];
 
 initial begin
     $readmemb("sprites/car.mem", car_rom);
@@ -538,6 +539,7 @@ end
 glyph_pixel_t rendered_text;
 color_t rendered_scene;
 logic in_text_mask, rendered_video, car_hit_q, pothole_hit_q;
+logic hsync_q = '1, vsync_q = '1;
 logic [4:0] car_index, pothole_index;
 
 always_ff @(posedge clk) begin
@@ -552,28 +554,26 @@ always_ff @(posedge clk) begin
     // These are delayed by a cycle to match the pixel we're actually showing.
     // (The renderer outputs pixels one cycle late, so we have to tell the display about it one
     // cycle late.)
-    hsync <= hsync_in;
-    vsync <= vsync_in;
+    hsync_q <= hsync_in;
+    vsync_q <= vsync_in;
 end
 
 // Final video output - use glyph data and rendered pixel to decide what to show.
-logic [5:0] rgb_next;
-always_comb begin
+always_ff @(posedge clk) begin
+    hsync <= hsync_q;
+    vsync <= vsync_q;
     if (!rendered_video)
-        rgb_next = BLACK;
+        rgb <= BLACK;
     // To show text color - must be inside text bounding box & inside the actual text shape too.
     else if (rendered_text.hit && in_text_mask)
-        rgb_next = rendered_text.color;
+        rgb <= rendered_text.color;
     // For these sprites, 0 is the alpha color.
     else if (car_hit_q && car_index != 0)
-        rgb_next = palette_mem[car_index - 1];
+        rgb <= palette_mem[car_index];
     else if (pothole_hit_q && pothole_index != 0)
-        rgb_next = palette_mem[pothole_index - 1];
+        rgb <= palette_mem[pothole_index];
     else
-        rgb_next = rendered_scene;
-end
-always_ff @(posedge clk) begin
-    rgb <= rgb_next;
+        rgb <= rendered_scene;
 end
 
 endmodule
