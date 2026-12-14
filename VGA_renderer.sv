@@ -15,6 +15,7 @@ typedef logic [5:0] color_t;
 module VGA_render #(
     parameter POTHOLES
 ) (
+    input logic clock_input, 
     input logic video,
     input logic [3:0] minutes,
     input logic [5:0] seconds,

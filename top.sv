@@ -109,6 +109,7 @@ SB_PLL40_CORE #(
         .POTHOLES(MAX_POTHOLES)
     ) renderer (
         .video      (video_enable),
+        .clock_input(vga_clk),
         .health (health),
         .minutes    (minutes),
         .seconds    (seconds),

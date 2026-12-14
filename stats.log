@@ -101,15 +101,15 @@ Importing module $__ABC9_BARRIER from JSON tree.
 
         +----------Local Count, excluding submodules.
         | 
-     1672 wires
-     4296 wire bits
-     1672 public wires
-     4296 public wire bits
+    13906 wires
+    43573 wire bits
+    13906 public wires
+    43573 public wire bits
        10 ports
       342 port bits
-     2361 cells
-      599   SB_CARRY
-     1762   SB_LUT4
+    23278 cells
+     2135   SB_CARRY
+    21143   SB_LUT4
 
 === car$top.u_game_logic.u_car ===
 
@@ -485,8 +485,8 @@ Importing module $__ABC9_BARRIER from JSON tree.
 
         +----------Count including submodules.
         | 
-     5908 top
-     2361 VGA_render$top.renderer
+    26825 top
+    23278 VGA_render$top.renderer
       114 controls$top.u_controls
         3 game_logic$top.u_game_logic
        49   car$top.u_game_logic.u_car
@@ -511,17 +511,17 @@ Importing module $__ABC9_BARRIER from JSON tree.
 
         +----------Count including submodules.
         | 
-     4231 wires
-    11687 wire bits
-     4231 public wires
-    11687 public wire bits
+    16465 wires
+    50964 wire bits
+    16465 public wires
+    50964 public wire bits
       217 ports
      2117 port bits
         - memories
         - memory bits
         - processes
-     5908 cells
-     1159   SB_CARRY
+    26825 cells
+     2695   SB_CARRY
        63   SB_DFF
       227   SB_DFFE
       487   SB_DFFESR
@@ -529,7 +529,7 @@ Importing module $__ABC9_BARRIER from JSON tree.
       146   SB_DFFSR
         1   SB_DFFSS
         2   SB_IO
-     3806   SB_LUT4
+    23187   SB_LUT4
         1   SB_PLL40_CORE
         4 submodules
         1   VGA_render$top.renderer
@@ -537,6 +537,6 @@ Importing module $__ABC9_BARRIER from JSON tree.
         1   game_logic$top.u_game_logic
         1   vga$top.vga_sync
 
-End of script. Logfile hash: f9033ade5b
+End of script. Logfile hash: 86b5c23a34
 Yosys 0.71+77 (git sha1 11d972c20, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
 Time spent: 50% 2x read_json (0 sec), 50% 1x stat (0 sec)
