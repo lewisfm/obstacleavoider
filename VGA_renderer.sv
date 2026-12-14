@@ -40,6 +40,7 @@ localparam color_t BLUE        = 6'b000011;
 localparam color_t YELLOW      = 6'b111100;
 localparam color_t BROWN       = 6'b100100;
 localparam color_t GRAY        = 6'b101010;
+localparam color_t DARK_GRAY   = 6'b010101;
 localparam color_t PINK        = 6'b110011;
 
 // Screen dimensions
@@ -276,6 +277,7 @@ function automatic color_t playing_background();
     if (pixel.x < 100 || pixel.x > 380) begin
 
         if ((pixel.y / 4) % 2 == 1)
+            if (pixel.y/)
             return GREEN;
         else
             return DIRTY_GREEN;
@@ -283,8 +285,15 @@ function automatic color_t playing_background();
     end
 
     // Road
-    return GRAY;
-
+    if (pixel.x > 100 & pixel.x < 380) begin
+        if (pixel.x % 7 == 0)
+            return DARK_GRAY;
+        else
+            return GRAY;
+    end
+    else begin
+        return GRAY;
+    end
 endfunction
 
 
