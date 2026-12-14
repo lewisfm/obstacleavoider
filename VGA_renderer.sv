@@ -508,11 +508,6 @@ function automatic glyph_pixel_t gameover_text();
     text = place_glyph(text, WHITE, 370, 100, 5);
     text = place_glyph(text, WHITE, 390, 100, 18);
 
-
-    text = place_glyph(text, ORANGE,200,160, int'(save_data.scores[0].player_name[0]));
-    text = place_glyph(text, ORANGE,220,160, int'(save_data.scores[0].player_name[1]));
-    text = place_glyph(text, ORANGE,240,160, int'(save_data.scores[0].player_name[2]));
-    text = place_glyph(text, ORANGE,260,160, int'(save_data.scores[0].player_name[3]));
     return text;
 endfunction
 
