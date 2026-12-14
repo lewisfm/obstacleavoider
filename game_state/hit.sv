@@ -1,4 +1,4 @@
-// Calculates hit damage each frame. 
+// Calculates hit damage each frame.
 module hit (
     input logic is_hit,
     input logic clk,
@@ -9,7 +9,7 @@ module hit (
 );
 
     logic [46:0] random_num;
-    rng u_rng (.clk(clk), .rst(rst), .new_game(new_game), 
+    rng u_rng (.clk(clk), .rst(rst), .new_game(new_game),
                 .random_num(random_num));
 
     always_ff @(posedge clk) begin
@@ -18,7 +18,7 @@ module hit (
         end
         else if (frame_tick) begin
             if (is_hit) begin
-                dmg <= random_num[5:0];
+                dmg <= 7'(random_num[4:0]);
             end
             else begin
                 dmg <= 7'b0;
@@ -27,6 +27,3 @@ module hit (
     end
 
 endmodule
-
-
-

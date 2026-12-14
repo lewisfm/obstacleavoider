@@ -47,9 +47,6 @@ localparam color_t PINK        = 6'b110011;
 localparam color_t DARK_GRAY   = 6'b010101;
 localparam color_t ORANGE      = 6'b110100;
 
-// Screen dimensions
-localparam int CAR_SCREEN_Y = 200;
-
 //===========Sprites===========//
 
 localparam int NUM_SPRITES = 2;
@@ -62,10 +59,13 @@ localparam logic [31:0] GLYPH_SIZE = 20;
 localparam logic [31:0] GLYPH_PIXELS = GLYPH_SIZE * GLYPH_SIZE;
 
 // Note: Directly reading this from combinational logic would make it not synthesize to ROM.
+// Earlier we also tried casting this into a nicer type (array of glpyh_t, where glyph_t is a 2d
+// array of pixels) but that also didn't synthesize to ROM nicely.
 localparam logic [31:0] GLYPHS = 37;
 logic glyph_data [0:GLYPHS*GLYPH_PIXELS-1];
 
 
+// Returns the glyph ID for the given ascii character.
 function automatic logic[5:0] glyph(logic [7:0] character);
     if (character == ":") return 0;
     else if (character >= "a" && character <= "z") return 6'(character - "a" + 1);
@@ -148,10 +148,13 @@ localparam sprite_info_t sprite_info [0:NUM_SPRITES-1] = '{
     pothole_sprite_info
 };
 
+// This works the same way as glyph_pixel_t and lets us tell pipeline stage 2 what to pull from ROM.
 typedef struct packed {
     logic hit;
     logic [12:0] addr;
 } sprite_pixel_t;
+
+localparam sprite_pixel_t NO_SPRITE = '0;
 
 
 // logic [7:0] sprite_mem [0:MAX_SPRITE_BYTES-1];
@@ -164,6 +167,24 @@ initial begin
     $readmemb("sprites/car.mem", car_rom);
     $readmemb("sprites/pothole.mem", pothole_rom);
     $readmemb("sprites/palette.mem", palette_mem);
+end
+
+// Glyph indices of each digit.
+logic [5:0] health_digits [3];
+logic [5:0] timer_digits [4];
+// This is like a pipeline stage "-1" that we added because division takes too long to do in series
+// with other things. We haven't accounted for the sync signals here, which means the first pixel of
+// the next frame will have the wrong text values. This shouldn't be an issue in practice because we
+// don't show text on the very first pixel.
+always_ff @(posedge clk) begin
+    health_digits[0] <= glyph("0") + 6'(health / 100);
+    health_digits[1] <= glyph("0") + 6'((health / 10) % 10);
+    health_digits[2] <= glyph("0") + 6'(health % 10);
+
+    timer_digits[0] <= glyph("0") + 6'(minutes / 10);
+    timer_digits[1] <= glyph("0") + 6'(minutes % 10);
+    timer_digits[2] <= glyph("0") + 6'(seconds / 10);
+    timer_digits[3] <= glyph("0") + 6'(seconds % 10);
 end
 
 
@@ -184,59 +205,47 @@ typedef struct packed {
 
 localparam glyph_pixel_t NO_GLYPH = '0;
 
-// If we're under `glyph` which is placed at (x,y), then returns a `glyph_pixel_t` corresponding
-// to what pixel of the glyph we should be rendering. The color of the rendered glyph is `color`.
+// If we're under glyph `index` placed at (x,y), returns which pixel of it we're rendering, in
+// `color`. Otherwise returns `prev`.
 function automatic glyph_pixel_t place_glyph(
     input glyph_pixel_t prev,
     input color_t color,
     input logic [9:0] x,
     input logic [9:0] y,
-    input logic [7:0] character
+    input logic [5:0] index
 );
-
     if (
-        pixel.x >= x & pixel.x < x + GLYPH_SIZE &&
-        pixel.y >= y & pixel.y < y + GLYPH_SIZE
-    ) begin
-        place_glyph.hit = 1;
-        place_glyph.glyph = glyph(character);
-        place_glyph.dx = pixel.x - x;
-        place_glyph.dy = pixel.y -y;
-        place_glyph.color = color;
-    end
-    else
-        place_glyph = prev;
-
+        pixel.x >= x && pixel.x < x + GLYPH_SIZE &&
+        pixel.y >= y && pixel.y < y + GLYPH_SIZE
+    )
+        return '{
+            hit: 1,
+            glyph: index,
+            dx: 5'(pixel.x - x),
+            dy: 5'(pixel.y - y),
+            color: color
+        };
+    return prev;
 endfunction
 
-// Place a sprite on the screen
+// Returns which pixel of `sprite_index` we're currently rendering, if any.
+// Used to lookup color IDs in the sprite ROMs.
 function automatic sprite_pixel_t place_sprite(
     input point position,
-    // input sprite_pixel_t prev,
     input int sprite_index
 );
+    logic [9:0] width = sprite_info[sprite_index].width;
+    logic [9:0] height = sprite_info[sprite_index].height;
+    // This is 11 bits instead of 10 so we can better handle negative values. dx and dy values above
+    // or to the left will wrap around and be bigger than any possible width or height and thus
+    // properly show as NO_SPRITE.
+    logic [10:0] dx, dy;
+    dx = 11'(pixel.x) - 11'(position.x);
+    dy = 11'(pixel.y) - 11'(position.y);
 
-    int width = int'(sprite_info[sprite_index].width);
-    int height = int'(sprite_info[sprite_index].height);
-    int sprite_x;
-    int sprite_y;
-
-
-    place_sprite = '0;
-
-    if (
-        int'(pixel.x) >= int'(position.x) &&
-        int'(pixel.x) < int'(position.x) + width &&
-        int'(pixel.y) >= int'(position.y) &&
-        int'(pixel.y) < int'(position.y) + height
-    ) begin
-
-        sprite_x = int'(pixel.x) - int'(position.x);
-        sprite_y = int'(pixel.y) - int'(position.y);
-
-        place_sprite.hit = '1;
-        place_sprite.addr = sprite_y * width + sprite_x;
-    end
+    if (dx < width && dy < height)
+        return '{hit: 1, addr: 13'(dy * width + dx)};
+    return NO_SPRITE;
 endfunction
 
 
@@ -253,11 +262,11 @@ function automatic glyph_pixel_t menu_text();
 
     text = NO_GLYPH;
 
-    text = place_glyph(text, PINK, 270, 230, "S");
-    text = place_glyph(text, PINK, 290, 230, "T");
-    text = place_glyph(text, PINK, 310, 230, "A");
-    text = place_glyph(text, PINK, 330, 230, "R");
-    text = place_glyph(text, PINK, 350, 230, "T");
+    text = place_glyph(text, PINK, 270, 230, glyph("S"));
+    text = place_glyph(text, PINK, 290, 230, glyph("T"));
+    text = place_glyph(text, PINK, 310, 230, glyph("A"));
+    text = place_glyph(text, PINK, 330, 230, glyph("R"));
+    text = place_glyph(text, PINK, 350, 230, glyph("T"));
 
     return text;
 
@@ -271,7 +280,7 @@ function automatic sprite_pixel_t render_car();
     point car_screen_pos;
 
     car_screen_pos = car_pos;
-    car_screen_pos.y = CAR_SCREEN_Y;
+    car_screen_pos.y = game_params::CAR_Y;
     return place_sprite(
         car_screen_pos,
         CAR_SPRITE
@@ -312,76 +321,66 @@ function automatic color_t playing_background();
 endfunction
 
 
+// The pothole under the current pixel. Potholes shouldn't overlap, so we don't handle alpha here.
 function automatic sprite_pixel_t playing_potholes();
-    logic found;
     point pos;
-    found = 0;
-    pos = '0;
+    sprite_pixel_t sprite;
+
+    playing_potholes = NO_SPRITE;
     for (int i = 0; i < POTHOLES; i++) begin
-        if (
-            potholes[i].active &&
-            pixel.x >= potholes[i].x &&
-            pixel.x < potholes[i].x + pothole_sprite_info.width &&
-            pixel.y >= potholes[i].y &&
-            pixel.y < potholes[i].y + pothole_sprite_info.height
-        ) begin
-            found = 1;
-            pos.x = potholes[i].x;
-            pos.y = potholes[i].y;
-        end
+        pos.x = potholes[i].x;
+        pos.y = potholes[i].y;
+        sprite = place_sprite(pos, POTHOLE_SPRITE);
+        if (potholes[i].active && sprite.hit)
+            playing_potholes = sprite;
     end
-    if (found)
-        return place_sprite(pos, POTHOLE_SPRITE);
-    else return '0;
-
 endfunction
-
 
 function automatic glyph_pixel_t playing_stats();
     glyph_pixel_t text;
 
     text = NO_GLYPH;
 
-    text = place_glyph(text, BLACK, 490, 90, "T");
-    text = place_glyph(text, BLACK, 505, 90, "I");
-    text = place_glyph(text, BLACK, 515, 90, "M");
-    text = place_glyph(text, BLACK, 530, 90, "E");
-    text = place_glyph(text, BLACK, 545, 90, ":");
+    text = place_glyph(text, BLACK, 490, 90, glyph("T"));
+    text = place_glyph(text, BLACK, 505, 90, glyph("I"));
+    text = place_glyph(text, BLACK, 515, 90, glyph("M"));
+    text = place_glyph(text, BLACK, 530, 90, glyph("E"));
+    text = place_glyph(text, BLACK, 545, 90, glyph(":"));
 
     // Minutes: tens digit
     text = place_glyph(text, BLACK, 490, 110,
-                            "0" + minutes / 10);
+                            timer_digits[0]);
 
     // Minutes: ones digit
     text = place_glyph(text, BLACK, 510, 110,
-                            "0" + minutes % 10);
+                            timer_digits[1]);
 
     // Colon
     text = place_glyph(text, BLACK, 530, 110,
-                            ":");
+                            glyph(":"));
 
     // Seconds: tens digit
     text = place_glyph(text, BLACK, 550, 110,
-                            "0" + seconds / 10);
+                            timer_digits[2]);
 
     // Seconds: ones digit
     text = place_glyph(text, BLACK, 570, 110,
-                            "0" + seconds % 10);
+                            timer_digits[3]);
 
     //HEALTH STATS
-    text = place_glyph(text, RED, 480, 320, "H");
-    text = place_glyph(text, RED, 495, 320, "E");
-    text = place_glyph(text, RED, 510, 320, "A");
-    text = place_glyph(text, RED, 525, 320, "L");
-    text = place_glyph(text, RED, 540, 320, "T");
-    text = place_glyph(text, RED, 555, 320, "H");
-    text = place_glyph(text, RED, 570, 320, ":");
+    text = place_glyph(text, RED, 480, 320, glyph("H"));
+    text = place_glyph(text, RED, 495, 320, glyph("E"));
+    text = place_glyph(text, RED, 510, 320, glyph("A"));
+    text = place_glyph(text, RED, 525, 320, glyph("L"));
+    text = place_glyph(text, RED, 540, 320, glyph("T"));
+    text = place_glyph(text, RED, 555, 320, glyph("H"));
+    text = place_glyph(text, RED, 570, 320, glyph(":"));
     text = place_glyph(text, RED,510, 350,
-                            "0" + health / 100);
+                            health_digits[0]);
     text = place_glyph(text, RED,530, 350,
-                            "0" + (health / 10) % 10);
+                            health_digits[1]);
     text = place_glyph(text, RED,550, 350,
-                            "0" + health % 10);
+                            health_digits[2]);
     return text;
 endfunction
 
@@ -390,15 +389,12 @@ function automatic glyph_pixel_t ranks(
     input glyph_pixel_t prev,
     input color_t color
 );
-    glyph_pixel_t text;
     logic in_row, in_column;
     logic [2:0] row;
     logic [3:0] column;
     logic [9:0] row_y, column_x;
     logic [$bits(save_data.scores[0].score_time)-1:0] score;
-    logic[7:0] glyph_idx;
-
-    text = prev;
+    logic [5:0] glyph_idx;
 
     in_row = 0; row = 0; row_y = 0;
     for (int i = 0; i < 5; i++) begin
@@ -416,17 +412,24 @@ function automatic glyph_pixel_t ranks(
     score = save_data.scores[row].score_time;
 
     case (column) inside
-        0: glyph_idx = "1" + 8'(row);
-        // char5_t: 0 is space, 1-26 is A-Z.
+        0: glyph_idx = glyph("1") + 6'(row);
+        // char5_t: 0 is space and 1-26 is A-Z, which are also the glyph indices of A-Z.
         // TODO: Don't show spaces as colons.
-        [1:6]: glyph_idx = "A" - 1 + 8'(save_data.scores[row].player_name[column-1]);
-        8: glyph_idx = "0" + 8'(score / 100);
-        9: glyph_idx = "0" + 8'((score / 10) % 10);
-        default: glyph_idx = "0" + 8'(score % 10);
+        [1:6]: glyph_idx = 6'(save_data.scores[row].player_name[column-1]);
+        8: glyph_idx = glyph("0") + 6'(score / 100);
+        9: glyph_idx = glyph("0") + 6'((score / 10) % 10);
+        default: glyph_idx = glyph("0") + 6'(score % 10);
     endcase
+    // The loops above already found the cell, so this doesn't use place_glyph's bounds check.
     if (in_row && in_column && column != 7)
-        text = place_glyph(text, color, column_x, row_y, glyph_idx);
-    return text;
+        return '{
+            hit: 1,
+            glyph: glyph_idx,
+            dx: 5'(pixel.x - column_x),
+            dy: 5'(pixel.y - row_y),
+            color: color
+        };
+    return prev;
 endfunction
 
 
@@ -445,17 +448,17 @@ function automatic glyph_pixel_t leaderboard_text();
     glyph_pixel_t text;
     text = NO_GLYPH;
     // leaderboard word
-    text = place_glyph(text, WHITE,210,100,"L");
-    text = place_glyph(text, WHITE,230,100,"E");
-    text = place_glyph(text, WHITE,250,100,"A");
-    text = place_glyph(text, WHITE,270,100,"D");
-    text = place_glyph(text, WHITE,290,100,"E");
-    text = place_glyph(text, WHITE,310,100,"R");
-    text = place_glyph(text, WHITE,330,100,"B");
-    text = place_glyph(text, WHITE,350,100,"O");
-    text = place_glyph(text, WHITE,370,100,"A");
-    text = place_glyph(text, WHITE,390,100,"R");
-    text = place_glyph(text, WHITE,410,100,"D");
+    text = place_glyph(text, WHITE,210,100,glyph("L"));
+    text = place_glyph(text, WHITE,230,100,glyph("E"));
+    text = place_glyph(text, WHITE,250,100,glyph("A"));
+    text = place_glyph(text, WHITE,270,100,glyph("D"));
+    text = place_glyph(text, WHITE,290,100,glyph("E"));
+    text = place_glyph(text, WHITE,310,100,glyph("R"));
+    text = place_glyph(text, WHITE,330,100,glyph("B"));
+    text = place_glyph(text, WHITE,350,100,glyph("O"));
+    text = place_glyph(text, WHITE,370,100,glyph("A"));
+    text = place_glyph(text, WHITE,390,100,glyph("R"));
+    text = place_glyph(text, WHITE,410,100,glyph("D"));
     return text;
 endfunction
 //===========Gameover===========//
@@ -473,15 +476,15 @@ function automatic glyph_pixel_t gameover_text();
     text = NO_GLYPH;
 
     // game over
-    text = place_glyph(text, WHITE, 230,100 , "G");
-    text = place_glyph(text, WHITE, 250, 100, "A");
-    text = place_glyph(text, WHITE, 270, 100, "M");
-    text = place_glyph(text, WHITE, 290, 100, "E");
+    text = place_glyph(text, WHITE, 230,100 , glyph("G"));
+    text = place_glyph(text, WHITE, 250, 100, glyph("A"));
+    text = place_glyph(text, WHITE, 270, 100, glyph("M"));
+    text = place_glyph(text, WHITE, 290, 100, glyph("E"));
     // 20 pixel space inbetween words
-    text = place_glyph(text, WHITE, 330, 100, "O");
-    text = place_glyph(text, WHITE, 350, 100, "V");
-    text = place_glyph(text, WHITE, 370, 100, "E");
-    text = place_glyph(text, WHITE, 390, 100, "R");
+    text = place_glyph(text, WHITE, 330, 100, glyph("O"));
+    text = place_glyph(text, WHITE, 350, 100, glyph("V"));
+    text = place_glyph(text, WHITE, 370, 100, glyph("E"));
+    text = place_glyph(text, WHITE, 390, 100, glyph("R"));
 
     return text;
 endfunction
@@ -489,79 +492,92 @@ endfunction
 
 //===========Main Logic===========//
 
+// We've set this up as a three-stage rendering pipeline to try to minimize propagation delay. That
+// also means that our pixel outputs would otherwise be three late, so we put sync/video signals
+// through the pipeline as well so everything is delayed the same amount.
+
+// 1. What sprites or text are we actually rendering? So we know what to look up from ROM.
+// Looking up from ROM takes a while, so don't actually do it yet.
 color_t scene;
 glyph_pixel_t text;
 sprite_pixel_t car;
 sprite_pixel_t pothole;
 
-// Figure out scene color and which character that we're rendering, if any.
 always_comb begin
+    scene = BLACK;
     text = NO_GLYPH;
+    car = NO_SPRITE;
+    pothole = NO_SPRITE;
 
     case (state)
         game_params::start_screen: begin
             scene = menu_background();
-            car = '0;
-            pothole = '0;
             text = menu_text();
         end
 
         game_params::in_game: begin
             scene = playing_background();
+            text = playing_stats();
             car = render_car();
             pothole = playing_potholes();
-            text = playing_stats();
         end
 
         game_params::win_game: begin
             scene = leaderboard_background();
-            car = '0;
-            pothole = '0;
-            text = leaderboard_text();
+            text = ranks(leaderboard_text(), YELLOW);
         end
 
         game_params::lose_game: begin
             scene = gameover_background();
-            car = '0;
-            pothole = '0;
-            text = gameover_text();
+            text = ranks(gameover_text(), ORANGE);
         end
 
-        default:
-            scene = BLACK;
+        default: ;
     endcase
-
-    if (state == game_params::win_game || state == game_params::lose_game)
-        text = ranks(text, state == game_params ::lose_game ? ORANGE : YELLOW);
 end
 
-// Sequential renderer - pulls glyph data from ROM if needed.
-glyph_pixel_t rendered_text;
-color_t rendered_scene;
-logic in_text_mask, rendered_video, car_hit_q, pothole_hit_q;
+color_t selected_scene;
+glyph_pixel_t selected_text;
+sprite_pixel_t selected_car, selected_pothole;
+logic selected_video;
 logic hsync_q = '1, vsync_q = '1;
-logic [4:0] car_index, pothole_index;
 
 always_ff @(posedge clk) begin
-    rendered_text <= text;
-    rendered_scene <= scene;
-    rendered_video <= video;
-    in_text_mask <= glyph_data[GLYPH_PIXELS * text.glyph + text.dy * GLYPH_SIZE + text.dx];
-    car_index     <= car_rom[car.addr];
-    pothole_index <= 5'(pothole_rom[pothole.addr]);
-    car_hit_q     <= car.hit;
-    pothole_hit_q <= pothole.hit;
-    // These are delayed by a cycle to match the pixel we're actually showing.
-    // (The renderer outputs pixels one cycle late, so we have to tell the display about it one
-    // cycle late.)
+    selected_scene <= scene;
+    selected_text <= text;
+    selected_car <= car;
+    selected_pothole <= pothole;
+    selected_video <= video;
     hsync_q <= hsync_in;
     vsync_q <= vsync_in;
 end
 
-// Final video output - use glyph data and rendered pixel to decide what to show.
+// 2. Lookup palette numbers from ROM.
+glyph_pixel_t rendered_text;
+color_t rendered_scene;
+logic in_text_mask, rendered_video, car_hit_q, pothole_hit_q;
+logic hsync_qq = '1, vsync_qq = '1;
+logic [4:0] car_index, pothole_index;
+
 always_ff @(posedge clk) begin
-    hsync <= hsync_q;
-    vsync <= vsync_q;
+    rendered_text <= selected_text;
+    rendered_scene <= selected_scene;
+    rendered_video <= selected_video;
+    in_text_mask <= glyph_data[
+        GLYPH_PIXELS * selected_text.glyph + selected_text.dy * GLYPH_SIZE + selected_text.dx
+    ];
+    car_index     <= car_rom[selected_car.addr];
+    pothole_index <= 5'(pothole_rom[selected_pothole.addr]);
+    car_hit_q     <= selected_car.hit;
+    pothole_hit_q <= selected_pothole.hit;
+    hsync_qq <= hsync_q;
+    vsync_qq <= vsync_q;
+end
+
+// 3. Final video output - lookup which R/G/B data to actually show & perform alpha masking.
+always_ff @(posedge clk) begin
+    hsync <= hsync_qq;
+    vsync <= vsync_qq;
     if (!rendered_video)
         rgb <= BLACK;
     // To show text color - must be inside text bounding box & inside the actual text shape too.

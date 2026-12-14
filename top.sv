@@ -50,8 +50,8 @@ module top (
     assign start = buttons[4];
     assign up = buttons[3];
     assign down = buttons[2];
-    assign right = buttons[1];
-    assign left = buttons[0];
+    assign left = buttons[1]; // This might be switched...?
+    assign right = buttons[0];
 
 
     logic enter;
