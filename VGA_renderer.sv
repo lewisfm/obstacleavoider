@@ -378,7 +378,7 @@ function automatic glyph_pixel_t ranks(
         6: glyph = savedata.scores[row].player_name[column-1];
         8: glyph = GLYPH_DIGIT_0 + score / 100;
         9: glyph = GLYPH_DIGIT_0 + (score / 10) % 10;
-        default: glyph = GLYPH_DIGIT_0 + score & 10;
+        default: glyph = GLYPH_DIGIT_0 + score % 10;
     endcase
     if (in_row && in_column && column != 7)
         text = place_glyph(text, color, column_x, row_y, glyph);
