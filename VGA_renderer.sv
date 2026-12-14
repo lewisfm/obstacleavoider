@@ -40,12 +40,9 @@ localparam color_t BLUE        = 6'b000011;
 localparam color_t YELLOW      = 6'b111100;
 localparam color_t BROWN       = 6'b100100;
 localparam color_t GRAY        = 6'b101010;
-localparam color_t DARK_GRAY   = 6'b010101;
 localparam color_t PINK        = 6'b110011;
 
 // Screen dimensions
-localparam int SCREEN_WIDTH  = 640;
-localparam int SCREEN_HEIGHT = 480;
 localparam int CAR_SCREEN_Y = 200;
 
 
@@ -360,15 +357,28 @@ endfunction
 function automatic glyph_pixel_t leaderboard_text();
     glyph_pixel_t text;
     text = NO_GLYPH;
+    // leaderboard word
+    text = place_glyph(text, YELLOW,210,100,12);
+    text = place_glyph(text, YELLOW,230,100,5);
+    text = place_glyph(text, YELLOW,250,100,1);
+    text = place_glyph(text, YELLOW,270,100,4);
+    text = place_glyph(text, YELLOW,290,100,5);
+    text = place_glyph(text, YELLOW,310,100,18);
+    text = place_glyph(text, YELLOW,330,100,2);
+    text = place_glyph(text, YELLOW,350,100,15);
+    text = place_glyph(text, YELLOW,370,100,1);
+    text = place_glyph(text, YELLOW,390,100,18);
+    text = place_glyph(text, YELLOW,410,100,4);
+
     for(int i = 0; i < 5; i++) begin
         // ranking
-        text = place_glyph(text, WHITE,180,((2*40)+150), GLYPH_DIGIT_0 + i + 1);
-        text = place_glyph(text, WHITE,200,((2*40)+150), 1);
-        text = place_glyph(text, WHITE,220,((2*40)+150), 1);
-        text = place_glyph(text, WHITE,240,((2*40)+150), 1);
-        text = place_glyph(text, WHITE,260,((2*40)+150), 1);
-        text = place_glyph(text, WHITE,280,((2*40)+150), 1);
-        text = place_glyph(text, WHITE,300,((2*40)+150), 1);
+        text = place_glyph(text, YELLOW,180,((2*40)+150), GLYPH_DIGIT_0 + i + 1);
+        text = place_glyph(text, YELLOW,200,((2*40)+150), 1);
+        text = place_glyph(text, YELLOW,220,((2*40)+150), 1);
+        text = place_glyph(text, YELLOW,240,((2*40)+150), 1);
+        text = place_glyph(text, YELLOW,260,((2*40)+150), 1);
+        text = place_glyph(text, YELLOW,280,((2*40)+150), 1);
+        text = place_glyph(text, YELLOW,300,((2*40)+150), 1);
     end
     return text;
 endfunction
@@ -384,15 +394,15 @@ function automatic glyph_pixel_t gameover_text();
     glyph_pixel_t text;
     text = NO_GLYPH;
     // game over
-    text = place_glyph(text, WHITE, 230,100 , 7);
-    text = place_glyph(text, WHITE, 250, 100, 1);
-    text = place_glyph(text, WHITE, 270, 100, 13);
-    text = place_glyph(text, WHITE, 290, 100, 5);
+    text = place_glyph(text, BLACK, 230,100 , 7);
+    text = place_glyph(text, BLACK, 250, 100, 1);
+    text = place_glyph(text, BLACK, 270, 100, 13);
+    text = place_glyph(text, BLACK, 290, 100, 5);
     // 20 pixel space inbetween words
-    text = place_glyph(text, WHITE, 330, 100, 15);
-    text = place_glyph(text, WHITE, 350, 100, 22);
-    text = place_glyph(text, WHITE, 370, 100, 5);
-    text = place_glyph(text, WHITE, 390, 100, 18);
+    text = place_glyph(text, BLACK, 330, 100, 15);
+    text = place_glyph(text, BLACK, 350, 100, 22);
+    text = place_glyph(text, BLACK, 370, 100, 5);
+    text = place_glyph(text, BLACK, 390, 100, 18);
     return text;
 endfunction
 
