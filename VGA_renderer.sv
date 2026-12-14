@@ -277,27 +277,14 @@ function automatic color_t playing_background();
     if (pixel.x < 100 || pixel.x > 380) begin
 
         if ((pixel.y / 4) % 2 == 1)
-            if ((pixel.y / 7) == 1)
-                return GREEN;
-            else
-                return DARK_GREEN;
+            return GREEN;
         else
-            if ((pixel.y / 7) == 1)
-                return LIGHT_GREEN;
-            else
-                return DIRTY_GREEN;
+            return DIRTY_GREEN;
     end
 
     // Road
-    if (pixel.x > 100 & pixel.x < 380) begin
-        if (pixel.x % 7 == 0)
-            return DARK_GRAY;
-        else
-            return GRAY;
-    end
-    else begin
-        return GRAY;
-    end
+
+    return GRAY;
 endfunction
 
 
