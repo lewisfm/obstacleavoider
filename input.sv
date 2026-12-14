@@ -50,6 +50,6 @@ module controls (
     end
 
     // Convert active-low buttons to active-high LEDs
-    assign outputs = buttons;
+    assign outputs = ~buttons;
 
 endmodule
