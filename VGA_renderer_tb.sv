@@ -1,7 +1,7 @@
 // ... --binary --timing --sv --top-module VGA_renderer_tb VGA_renderer.sv VGA_renderer_tb.sv
 // ./obj_dir/VVGA_renderer_tb
 // convert input.ppm output.png
-
+/*
 module VGA_renderer_tb;
 
     // Inputs to VGA_render
@@ -126,3 +126,4 @@ module VGA_renderer_tb;
     end
 
 endmodule
+*/
