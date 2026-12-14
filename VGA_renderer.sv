@@ -40,12 +40,9 @@ localparam color_t BLUE        = 6'b000011;
 localparam color_t YELLOW      = 6'b111100;
 localparam color_t BROWN       = 6'b100100;
 localparam color_t GRAY        = 6'b101010;
-localparam color_t DARK_GRAY   = 6'b010101;
 localparam color_t PINK        = 6'b110011;
 
 // Screen dimensions
-localparam int SCREEN_WIDTH  = 640;
-localparam int SCREEN_HEIGHT = 480;
 localparam int CAR_SCREEN_Y = 200;
 
 
