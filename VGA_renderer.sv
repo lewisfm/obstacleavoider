@@ -1,3 +1,5 @@
+import savedata::*;
+
 //===========Data Types===========//
 
 typedef struct packed {
@@ -19,7 +21,7 @@ module VGA_render #(
     input logic [6:0] health,
     input point car_pos,
     input game_params::pothole_screen_t [POTHOLES-1:0] potholes,
-    input savedata::savedata_t savedata,
+    input savedata_t save_data,
     input point pixel,
     input game_params::game_states state,
     output logic [5:0] rgb
@@ -37,14 +39,21 @@ localparam color_t YELLOW      = 6'b111100;
 localparam color_t BROWN       = 6'b100100;
 localparam color_t GRAY        = 6'b101010;
 localparam color_t PINK        = 6'b110011;
+localparam color_t DARK_GRAY   = 6'b010101;
+localparam color_t ORANGE      = 6'b110100;
 
 // Screen dimensions
 localparam int CAR_SCREEN_Y = 200;
 
 //===========Sprites===========//
 
-localparam int MAX_SPRITE_PIXELS = 12800;
-localparam int MAX_PALETTE_COLORS = 7;
+localparam int NUM_SPRITES = 2;
+localparam int MAX_SPRITE_BYTES = 4377;
+localparam int MAX_PALETTE_COLORS = 22;
+localparam int CAR_SPRITE = 0;
+localparam int CAR_WIDTH = 61;
+localparam int CAR_HEIGHT = 103;
+localparam int POTHOLE_SPRITE = 1;
 
 // 20x20 1-bit glyphs, stored back to back in one array: colon, A-Z, then 0-9.
 // yosys-slang can't copy between memories in an initial block, so each file is
@@ -101,17 +110,44 @@ initial begin
 end
 
 
-// Car sprite
-localparam int CAR_WIDTH  = 80;
-localparam int CAR_HEIGHT = 160;
-
-logic [2:0] car_sprite [0:MAX_SPRITE_PIXELS-1];
-color_t car_palette [0:MAX_PALETTE_COLORS-1];
+logic [7:0] sprite_mem [0:MAX_SPRITE_BYTES-1];
+color_t palette_mem [0:MAX_PALETTE_COLORS-1];
 
 initial begin
-    $readmemb("sprites/car.mem", car_sprite);
-    $readmemb("sprites/car.pal", car_palette);
+    $readmemb("sprites/sprites.mem", sprite_mem);
+    $readmemb("sprites/palette.mem", palette_mem);
 end
+
+
+typedef struct packed {
+    logic [9:0] width;           // Up to 1023 pixels
+    logic [9:0] height;          // Up to 1023 pixels
+    logic [31:0] sprite_start;   // Starting bit address
+    logic [2:0] bits_per_pixel;  // 1–7 bits per pixel
+    logic [15:0] palette_start;  // Starting palette index
+} sprite_info_t;
+
+
+sprite_info_t car_sprite_info = '{
+    width: 61, 
+    height: 103, 
+    sprite_start: 0, 
+    bits_per_pixel: 5, 
+    palette_start: 0
+};
+
+sprite_info_t pothole_sprite_info = '{
+    width: 45, 
+    height: 40, 
+    sprite_start: 31415, 
+    bits_per_pixel: 2, 
+    palette_start: 0
+};
+
+sprite_info_t sprite_info [0:NUM_SPRITES-1] = '{
+    car_sprite_info, 
+    pothole_sprite_info
+};
 
 
 //==========Rendering Functions===========//
@@ -159,43 +195,65 @@ endfunction
 // Place a sprite on the screen
 function automatic color_t place_sprite(
     input point position,
-    input int width,
-    input int height,
     input color_t prev_color,
-    input logic [2:0] sprite [0:MAX_SPRITE_PIXELS-1],
-    input color_t palette [0:MAX_PALETTE_COLORS-1]
+    input int sprite_index,
+    input int display_width,
+    input int display_height
 );
 
+    int width = int'(sprite_info[sprite_index].width);
+    int height = int'(sprite_info[sprite_index].height);
+    int sprite_start_bit = int'(sprite_info[sprite_index].sprite_start);
+    int bits_per_pixel = int'(sprite_info[sprite_index].bits_per_pixel);
+    int palette_start = int'(sprite_info[sprite_index].palette_start);
     int sprite_x;
     int sprite_y;
-    int sprite_index;
+    int pixel_index;
+    int bit_address;
+    int palette_index;
 
-    logic [2:0] color_index;
+    logic [6:0] color_index;
 
     place_sprite = prev_color;
 
-    if (
-        int'(pixel.x) >= int'(position.x) &&
-        int'(pixel.x) < int'(position.x) + width &&
-        int'(pixel.y) >= int'(position.y) &&
-        int'(pixel.y) < int'(position.y) + height
-    ) begin
+if (
+    int'(pixel.x) >= int'(position.x) &&
+    int'(pixel.x) < int'(position.x) + display_width &&
+    int'(pixel.y) >= int'(position.y) &&
+    int'(pixel.y) < int'(position.y) + display_height
+) begin
 
-        sprite_x = int'(pixel.x) - int'(position.x);
-        sprite_y = int'(pixel.y) - int'(position.y);
+    sprite_x =
+        (int'(pixel.x) - int'(position.x)) * width
+        / display_width;
 
-        sprite_index = sprite_y * width + sprite_x;
+    sprite_y =
+        (int'(pixel.y) - int'(position.y)) * height
+        / display_height;
 
-        if (sprite_index >= 0 && sprite_index < MAX_SPRITE_PIXELS) begin
+    pixel_index = sprite_y * width + sprite_x;
 
-            color_index = sprite[sprite_index];
+        bit_address =
+            sprite_start_bit +
+            pixel_index * bits_per_pixel;
 
-            if (color_index != 0)
-                place_sprite = palette[color_index - 1'b1];
+        color_index = '0;
 
+        // Read the pixel's bits, including across byte boundaries.
+        for (int b = 0; b < bits_per_pixel; b++) begin
+            color_index[bits_per_pixel - 1 - b] =
+                sprite_mem[(bit_address + b) / 8]
+                          [7 - ((bit_address + b) % 8)];
+        end
+
+        // Index zero is transparent.
+        if (color_index != 0) begin
+            palette_index =
+                palette_start + int'(color_index) - 1;
+
+            place_sprite = palette_mem[palette_index];
         end
     end
-
 endfunction
 
 
@@ -240,11 +298,10 @@ function automatic color_t render_playing();
     car_screen_pos.y = CAR_SCREEN_Y;
     color = place_sprite(
         car_screen_pos,
-        CAR_WIDTH,
-        CAR_HEIGHT,
         color,
-        car_sprite,
-        car_palette
+        CAR_SPRITE,
+        CAR_WIDTH,
+        CAR_HEIGHT
     );
 
     return color;
@@ -256,29 +313,31 @@ function automatic color_t playing_background();
 
     int relative_y;
 
-    if (pixel.x > 440)
-        return BLACK;
+    if (pixel.x > 455)
+        return color_t'(6'b111110); // Tan
 
     // Yellow lines, - to make the dashes go down, % 32 as a multiple of 2.
-    relative_y = (int'(pixel.y) - int'(car_pos.y) + 1024) % 32;
+    relative_y = (int'(pixel.y) - int'(car_pos.y) + 1024) % 36;
 
     if (
-        pixel.x >= 238 &&
-        pixel.x < 242 &&
+        pixel.x >= 217 &&
+        pixel.x < 223 &&
         relative_y < 20
     )
         return YELLOW;
 
     // Grass
-    if (pixel.x < 100 || pixel.x > 380) begin
-
-        if ((pixel.y / 4) % 2 == 1)
-            return DARK_GREEN;
-        else 
-            return LIGHT_GREEN;
+    if (pixel.x > 440) begin
+        return BLACK;
+    end else if (pixel.x < 70 || pixel.x > 370) begin
+        return color_t'(6'b101100); // Light green;
+    end else if (pixel.x > 365 || pixel.x < 75) begin
+        return BLACK;
+    end else if (pixel.x < 80 || pixel.x > 360) begin
+        return DARK_GRAY;
+    end else begin
+        return GRAY;
     end
-    // Road
-    return GRAY;
 endfunction
 
 
@@ -286,7 +345,6 @@ function automatic color_t playing_potholes(input color_t prev_color);
     import game_params::*;
 
     for (int i = 0; i < POTHOLES; i++) begin
-
         if (
             potholes[i].active &&
             pixel.x >= potholes[i].x &&
@@ -294,7 +352,18 @@ function automatic color_t playing_potholes(input color_t prev_color);
             pixel.y >= potholes[i].y &&
             pixel.y < potholes[i].y + ((potholes[i].size == 0) ? POTHOLE_H0 : (potholes[i].size == 1) ? POTHOLE_H1 : POTHOLE_H2)
         ) begin
-            return BROWN;
+
+            point pothole_pos;
+            pothole_pos.x = potholes[i].x;
+            pothole_pos.y = potholes[i].y;
+
+            return place_sprite(
+                pothole_pos,
+                prev_color,
+                POTHOLE_SPRITE, 
+                ((potholes[i].size == 0) ? POTHOLE_W0 : (potholes[i].size == 1) ? POTHOLE_W1 : POTHOLE_W2),
+                ((potholes[i].size == 0) ? POTHOLE_H0 : (potholes[i].size == 1) ? POTHOLE_H1 : POTHOLE_H2)
+            );
         end
 
     end
@@ -309,32 +378,45 @@ function automatic glyph_pixel_t playing_stats();
 
     text = NO_GLYPH;
 
+    text = place_glyph(text, BLACK, 490, 90, 20);
+    text = place_glyph(text, BLACK, 505, 90, 9);
+    text = place_glyph(text, BLACK, 515, 90, 13);
+    text = place_glyph(text, BLACK, 530, 90, 5);
+    text = place_glyph(text, BLACK, 545, 90, GLYPH_COLON);
+
     // Minutes: tens digit
-    text = place_glyph(text, WHITE, 490, 110,
+    text = place_glyph(text, BLACK, 490, 110,
                             27 + minutes / 10);
 
     // Minutes: ones digit
-    text = place_glyph(text, WHITE, 510, 110,
+    text = place_glyph(text, BLACK, 510, 110,
                             27 + minutes % 10);
 
     // Colon
-    text = place_glyph(text, WHITE, 530, 110,
+    text = place_glyph(text, BLACK, 530, 110,
                             GLYPH_COLON);
 
     // Seconds: tens digit
-    text = place_glyph(text, WHITE, 550, 110,
+    text = place_glyph(text, BLACK, 550, 110,
                             GLYPH_DIGIT_0 + seconds / 10);
 
     // Seconds: ones digit
-    text = place_glyph(text, WHITE, 570, 110,
+    text = place_glyph(text, BLACK, 570, 110,
                             GLYPH_DIGIT_0 + seconds % 10);
     
     //HEALTH STATS
-    text = place_glyph(text, LIGHT_GREEN,510, 350,
+    text = place_glyph(text, RED, 480, 320, 8);
+    text = place_glyph(text, RED, 495, 320, 5);
+    text = place_glyph(text, RED, 510, 320, 1);
+    text = place_glyph(text, RED, 525, 320, 12);
+    text = place_glyph(text, RED, 540, 320, 20);
+    text = place_glyph(text, RED, 555, 320, 8);
+    text = place_glyph(text, RED, 570, 320, GLYPH_COLON);
+    text = place_glyph(text, RED,510, 350,
                             GLYPH_DIGIT_0 + health / 100);
-    text = place_glyph(text, LIGHT_GREEN,530, 350,
+    text = place_glyph(text, RED,530, 350,
                             GLYPH_DIGIT_0 + (health / 10) % 10);
-    text = place_glyph(text, LIGHT_GREEN,550, 350,
+    text = place_glyph(text, RED,550, 350,
                             GLYPH_DIGIT_0+ health % 10);
     return text;
 endfunction
@@ -348,7 +430,7 @@ function automatic glyph_pixel_t ranks(
     logic [2:0] row;
     logic [3:0] column;
     logic [9:0] row_y, column_x;
-    logic [$bits(savedata.scores[0].score_time)-1:0] score;
+    logic [$bits(save_data.scores[0].score_time)-1:0] score;
     int glyph;
     
     text = prev;
@@ -366,16 +448,16 @@ function automatic glyph_pixel_t ranks(
         end
     end
 
-    score = savedata.scores[row].score_time;
+    score = save_data.scores[row].score_time;
 
     case (column)
         0: glyph = GLYPH_DIGIT_0 + 1 + row;
-        1: glyph = savedata.scores[row].player_name[column-1];
-        2: glyph = savedata.scores[row].player_name[column-1];
-        3: glyph = savedata.scores[row].player_name[column-1];
-        4: glyph = savedata.scores[row].player_name[column-1];
-        5: glyph = savedata.scores[row].player_name[column-1];
-        6: glyph = savedata.scores[row].player_name[column-1];
+        1: glyph = save_data.scores[row].player_name[column-1];
+        2: glyph = save_data.scores[row].player_name[column-1];
+        3: glyph = save_data.scores[row].player_name[column-1];
+        4: glyph = save_data.scores[row].player_name[column-1];
+        5: glyph = save_data.scores[row].player_name[column-1];
+        6: glyph = save_data.scores[row].player_name[column-1];
         8: glyph = GLYPH_DIGIT_0 + score / 100;
         9: glyph = GLYPH_DIGIT_0 + (score / 10) % 10;
         default: glyph = GLYPH_DIGIT_0 + score % 10;
@@ -389,7 +471,11 @@ endfunction
 //===========Leaderboard===========//
 
 function automatic color_t leaderboard_background();
-    return BLUE;
+    if (pixel.x < 160 || pixel.x > 480 || pixel.y < 80 || pixel.y > 400) begin
+        return color_t'(6'b000111); // Middle blue
+    end else begin
+        return color_t'(6'b011011); // Light blue
+    end
 endfunction
 
 
@@ -397,23 +483,27 @@ function automatic glyph_pixel_t leaderboard_text();
     glyph_pixel_t text;
     text = NO_GLYPH;
     // leaderboard word
-    text = place_glyph(text, YELLOW,210,100,12);
-    text = place_glyph(text, YELLOW,230,100,5);
-    text = place_glyph(text, YELLOW,250,100,1);
-    text = place_glyph(text, YELLOW,270,100,4);
-    text = place_glyph(text, YELLOW,290,100,5);
-    text = place_glyph(text, YELLOW,310,100,18);
-    text = place_glyph(text, YELLOW,330,100,2);
-    text = place_glyph(text, YELLOW,350,100,15);
-    text = place_glyph(text, YELLOW,370,100,1);
-    text = place_glyph(text, YELLOW,390,100,18);
-    text = place_glyph(text, YELLOW,410,100,4);
+    text = place_glyph(text, WHITE,210,100,12);
+    text = place_glyph(text, WHITE,230,100,5);
+    text = place_glyph(text, WHITE,250,100,1);
+    text = place_glyph(text, WHITE,270,100,4);
+    text = place_glyph(text, WHITE,290,100,5);
+    text = place_glyph(text, WHITE,310,100,18);
+    text = place_glyph(text, WHITE,330,100,2);
+    text = place_glyph(text, WHITE,350,100,15);
+    text = place_glyph(text, WHITE,370,100,1);
+    text = place_glyph(text, WHITE,390,100,18);
+    text = place_glyph(text, WHITE,410,100,4);
     return text;
 endfunction
 //===========Gameover===========//
 
 function automatic color_t gameover_background();
-    return RED;
+    if (pixel.x < 160 || pixel.x > 480 || pixel.y < 80 || pixel.y > 400) begin
+        return RED;
+    end else begin
+        return color_t'(6'b100000); // Dark red
+    end
 endfunction
 
 function automatic glyph_pixel_t gameover_text();
@@ -421,15 +511,21 @@ function automatic glyph_pixel_t gameover_text();
     text = NO_GLYPH;
 
     // game over
-    text = place_glyph(text, BLACK, 230,100 , 7);
-    text = place_glyph(text, BLACK, 250, 100, 1);
-    text = place_glyph(text, BLACK, 270, 100, 13);
-    text = place_glyph(text, BLACK, 290, 100, 5);
+    text = place_glyph(text, WHITE, 230,100 , 7);
+    text = place_glyph(text, WHITE, 270, 100, 13);
+    text = place_glyph(text, WHITE, 290, 100, 5);
+    text = place_glyph(text, WHITE, 250, 100, 1);
     // 20 pixel space inbetween words
-    text = place_glyph(text, BLACK, 330, 100, 15);
-    text = place_glyph(text, BLACK, 350, 100, 22);
-    text = place_glyph(text, BLACK, 370, 100, 5);
-    text = place_glyph(text, BLACK, 390, 100, 18);
+    text = place_glyph(text, WHITE, 330, 100, 15);
+    text = place_glyph(text, WHITE, 350, 100, 22);
+    text = place_glyph(text, WHITE, 370, 100, 5);
+    text = place_glyph(text, WHITE, 390, 100, 18);
+
+
+    text = place_glyph(text, ORANGE,200,160, int'(save_data.scores[0].player_name[0]));
+    text = place_glyph(text, ORANGE,220,160, int'(save_data.scores[0].player_name[1]));
+    text = place_glyph(text, ORANGE,240,160, int'(save_data.scores[0].player_name[2]));
+    text = place_glyph(text, ORANGE,260,160, int'(save_data.scores[0].player_name[3]));
     return text;
 endfunction
 
@@ -467,7 +563,7 @@ always_comb begin
             scene = BLACK;
     endcase
     if (state == game_params::win_game || state == game_params::lose_game)
-        text = ranks(text, state == game_params ::lose_game ? BLACK : YELLOW);
+        text = ranks(text, state == game_params ::lose_game ? ORANGE : YELLOW);
     if (!video)
         rgb = BLACK;
     else if (text.hit && glyphs[text.glyph * GLYPH_PIXELS + text.dy * GLYPH_SIZE +text.dx])
@@ -477,11 +573,3 @@ always_comb begin
 end
 
 endmodule
-
-/*
-TODO:
-    - currently place_sprite uses a max sprite size of 12800 pixels (not optimal)
-        - This is because verilog does not allow dynamic array sizes
-    - possbility: Store all sprites in a single array and store offsets for each sprite
-        - would need to consider same/different color palettes.
-*/
