@@ -420,6 +420,7 @@ function automatic glyph_pixel_t playing_stats();
                             GLYPH_DIGIT_0+ health % 10);
     return text;
 endfunction
+
 // =========rankings===========//
 function automatic glyph_pixel_t ranks(
     input glyph_pixel_t prev,

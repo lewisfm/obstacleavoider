@@ -114,7 +114,7 @@ SB_PLL40_CORE #(
         .seconds    (seconds),
         .car_pos    ({car_x, curr_y[9:0]}),
         .potholes   (potholes),
-        .savedata   (save_data),
+        .save_data   (save_data),
         .pixel      ({COLcounter, ROWcounter}),
         .state      (game_state),
         .rgb        (rgb)
