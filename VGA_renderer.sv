@@ -32,10 +32,8 @@ module VGA_render #(
 localparam color_t WHITE       = 6'b111111;
 localparam color_t RED         = 6'b110000;
 localparam color_t DARK_GREEN  = 6'b001000;
-localparam color_t GREEN       = 6'b001100;
 localparam color_t BLACK       = 6'b000000;
 localparam color_t LIGHT_GREEN = 6'b011100;
-localparam color_t DIRTY_GREEN = 6'b011000;
 localparam color_t BLUE        = 6'b000011;
 localparam color_t YELLOW      = 6'b111100;
 localparam color_t BROWN       = 6'b100100;
@@ -274,15 +272,9 @@ function automatic color_t playing_background();
     if (pixel.x < 100 || pixel.x > 380) begin
 
         if ((pixel.y / 4) % 2 == 1)
-            if (pixel.x % 3 == 0)
-                return GREEN;
-            else
-                return DARK_GREEN;
+            return DARK_GREEN;
         else 
-            if (pixel.x % 3 == 0)
-                return DIRTY_GREEN;
-            else 
-                return LIGHT_GREEN;
+            return LIGHT_GREEN;
     end
     // Road
     return GRAY;
