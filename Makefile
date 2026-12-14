@@ -49,9 +49,9 @@ $(BUILD)/hardware.asc: $(BUILD)/hardware.json constraints.pcf
 # Synthesize
 $(BUILD)/hardware.json: $(SOURCES) sources.f $(ICE40_CELLS)
 	@mkdir -p $(BUILD)
-	@apio raw -- yosys -q -m slang -p "read_slang -F sources.f --top=$(TOP) \
+	@apio raw -- yosys -q -m slang -p "read_slang --keep-hierarchy -F sources.f --top=$(TOP) \
 		--libfile=$(ICE40_CELLS) $(SLANG_FLAGS); \
-		synth_ice40 -top $(TOP) -json $(BUILD)/hardware.json"
+		synth_ice40 -noflatten -top $(TOP) -json $(BUILD)/hardware.json"
 
 clean:
 	@rm -rf _build dump.vcd
