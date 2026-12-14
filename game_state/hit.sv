@@ -18,7 +18,7 @@ module hit (
         end
         else if (frame_tick) begin
             if (is_hit) begin
-                dmg <= random_num[6:0];
+                dmg <= random_num[5:0];
             end
             else begin
                 dmg <= 7'b0;
