@@ -354,7 +354,7 @@ function automatic glyph_pixel_t leaderboard_text();
     logic [3:0] column;
     logic [9:0] row_y, column_x;
     logic [$bits(savedata.scores[0].score_time)-1:0] score;
-    int glyphs;
+    int glyph;
     text = NO_GLYPH;
     // leaderboard word
     text = place_glyph(text, YELLOW,210,100,12);
@@ -386,19 +386,19 @@ function automatic glyph_pixel_t leaderboard_text();
     score = savedata.scores[row].score_time;
 
     case (column)
-        0: glyphs = GLYPH_DIGIT_0 + 1 + row;
-        1: glyphs = savedata.scores[row].player_name[column-1];
-        2: glyphs = savedata.scores[row].player_name[column-1];
-        3: glyphs = savedata.scores[row].player_name[column-1];
-        4: glyphs = savedata.scores[row].player_name[column-1];
-        5: glyphs = savedata.scores[row].player_name[column-1];
-        6: glyphs = savedata.scores[row].player_name[column-1];
-        8: glyphs = GLYPH_DIGIT_0 + score / 100;
-        9: glyphs = GLYPH_DIGIT_0 + (score / 10) % 10;
-        default: glyphs = GLYPH_DIGIT_0 + score & 10;
+        0: glyph = GLYPH_DIGIT_0 + 1 + row;
+        1: glyph = savedata.scores[row].player_name[column-1];
+        2: glyph = savedata.scores[row].player_name[column-1];
+        3: glyph = savedata.scores[row].player_name[column-1];
+        4: glyph = savedata.scores[row].player_name[column-1];
+        5: glyph = savedata.scores[row].player_name[column-1];
+        6: glyph = savedata.scores[row].player_name[column-1];
+        8: glyph = GLYPH_DIGIT_0 + score / 100;
+        9: glyph = GLYPH_DIGIT_0 + (score / 10) % 10;
+        default: glyph = GLYPH_DIGIT_0 + score & 10;
     endcase
     if (in_row && in_column && column != 7)
-        text = place_glyph(text, YELLOW, column_x, row_y, glyphs);
+        text = place_glyph(text, YELLOW, column_x, row_y, glyph);
     return text;
 endfunction
 //===========Gameover===========//
@@ -415,7 +415,7 @@ function automatic glyph_pixel_t gameover_text();
     logic [3:0] column;
     logic [9:0] row_y, column_x;
     logic [$bits(savedata.scores[0].score_time)-1:0] score;
-    int glyphs;
+    int glyph;
 
     text = NO_GLYPH;
     // game over
@@ -444,19 +444,19 @@ function automatic glyph_pixel_t gameover_text();
     score = savedata.scores[row].score_time;
 
     case (column)
-        0: glyphs = GLYPH_DIGIT_0 + 1 + row;
-        1: glyphs = savedata.scores[row].player_name[column-1];
-        2: glyphs = savedata.scores[row].player_name[column-1];
-        3: glyphs = savedata.scores[row].player_name[column-1];
-        4: glyphs = savedata.scores[row].player_name[column-1];
-        5: glyphs = savedata.scores[row].player_name[column-1];
-        6: glyphs = savedata.scores[row].player_name[column-1];
-        8: glyphs = GLYPH_DIGIT_0 + score / 100;
-        9: glyphs = GLYPH_DIGIT_0 + (score / 10) % 10;
-        default: glyphs = GLYPH_DIGIT_0 + score & 10;
+        0: glyph = GLYPH_DIGIT_0 + 1 + row;
+        1: glyph = savedata.scores[row].player_name[column-1];
+        2: glyph = savedata.scores[row].player_name[column-1];
+        3: glyph = savedata.scores[row].player_name[column-1];
+        4: glyph = savedata.scores[row].player_name[column-1];
+        5: glyph = savedata.scores[row].player_name[column-1];
+        6: glyph = savedata.scores[row].player_name[column-1];
+        8: glyph = GLYPH_DIGIT_0 + score / 100;
+        9: glyph = GLYPH_DIGIT_0 + (score / 10) % 10;
+        default: glyph = GLYPH_DIGIT_0 + score & 10;
     endcase
     if (in_row && in_column && column != 7)
-        text = place_glyph(text, BLACK, column_x, row_y, glyphs);
+        text = place_glyph(text, BLACK, column_x, row_y, glyph);
     return text;
 endfunction
 
