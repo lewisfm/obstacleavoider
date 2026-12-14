@@ -350,6 +350,17 @@ function automatic glyph_pixel_t leaderboard_text();
     glyph_pixel_t text;
     text = NO_GLYPH;
     // leaderboard word
+    text = place_glyph(text, YELLOW,210,100,12);
+    text = place_glyph(text, YELLOW,230,100,5);
+    text = place_glyph(text, YELLOW,250,100,1);
+    text = place_glyph(text, YELLOW,270,100,4);
+    text = place_glyph(text, YELLOW,290,100,5);
+    text = place_glyph(text, YELLOW,310,100,18);
+    text = place_glyph(text, YELLOW,330,100,2);
+    text = place_glyph(text, YELLOW,350,100,15);
+    text = place_glyph(text, YELLOW,370,100,1);
+    text = place_glyph(text, YELLOW,390,100,18);
+    text = place_glyph(text, YELLOW,410,100,4);
 
     for(int i = 0; i < 5; i++) begin
         // ranking
