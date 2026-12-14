@@ -16,6 +16,7 @@ module VGA_render #(
     input logic video,
     input logic [3:0] minutes,
     input logic [5:0] seconds,
+    input logic [6:0] health,
     input point car_pos,
     input game_params::pothole_screen_t [POTHOLES-1:0] potholes,
     input savedata::savedata_t savedata,
@@ -333,7 +334,14 @@ function automatic glyph_pixel_t playing_stats();
     // Seconds: ones digit
     text = place_glyph(text, WHITE, 570, 110,
                             GLYPH_DIGIT_0 + seconds % 10);
-
+    
+    //HEALTH STATS
+    text = place_glyph(text, LIGHT_GREEN,510, 350,
+                            GLYPH_DIGIT_0 + health / 100);
+    text = place_glyph(text, LIGHT_GREEN,530, 350,
+                            GLYPH_DIGIT_0 + health / 10);
+    text = place_glyph(text, LIGHT_GREEN,550, 350,
+                            GLYPH_DIGIT_0 + health % 10);
     return text;
 endfunction
 

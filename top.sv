@@ -106,6 +106,7 @@ SB_PLL40_CORE #(
         .POTHOLES(MAX_POTHOLES)
     ) renderer (
         .video      (video_enable),
+        .health (health),
         .minutes    (minutes),
         .seconds    (seconds),
         .car_pos    ({car_x, game_params::CAR_Y}),
