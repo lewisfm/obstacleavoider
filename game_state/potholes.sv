@@ -88,7 +88,7 @@ module potholes (
                     p.size = sizes[0];
                 end
                 // Pothole x
-                p.x = 100 + first_pending_col * 15 + jitter[0];
+                p.x = 80 + first_pending_col * 15 + jitter[0];
                 // Pothole y
                 p.y = row_y;
                 // Reset last pothole info and increment counters.

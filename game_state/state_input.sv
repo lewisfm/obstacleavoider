@@ -26,7 +26,7 @@ module state_input (
         else begin
             finished <= 0;
         end
-        if (health <= 0 || car_x < 100 || car_x + CAR_W >= 380) begin
+        if (health <= 0 || car_x < 80 || car_x + CAR_W > 360) begin
             dead <= 1;
         end
         else begin

@@ -129,7 +129,7 @@ typedef struct packed {
 } sprite_info_t;
 
 
-sprite_info_t car_sprite_info = '{
+localparam sprite_info_t car_sprite_info = '{
     width: 61, 
     height: 103, 
     sprite_start: 0, 
@@ -137,7 +137,7 @@ sprite_info_t car_sprite_info = '{
     palette_start: 0
 };
 
-sprite_info_t pothole_sprite_info = '{
+localparam sprite_info_t pothole_sprite_info = '{
     width: 45, 
     height: 40, 
     sprite_start: 31415, 
@@ -145,7 +145,7 @@ sprite_info_t pothole_sprite_info = '{
     palette_start: 0
 };
 
-sprite_info_t sprite_info [0:NUM_SPRITES-1] = '{
+localparam sprite_info_t sprite_info [0:NUM_SPRITES-1] = '{
     car_sprite_info, 
     pothole_sprite_info
 };
@@ -212,8 +212,10 @@ function automatic color_t place_sprite(
     int pixel_index;
     int bit_address;
     int palette_index;
+    logic [15:0] two;
 
     logic [6:0] color_index;
+
 
     place_sprite = prev_color;
 
@@ -224,13 +226,9 @@ if (
     int'(pixel.y) < int'(position.y) + display_height
 ) begin
 
-    sprite_x =
-        (int'(pixel.x) - int'(position.x)) * width
-        / display_width;
+    sprite_x = int'(pixel.x) - int'(position.x);
 
-    sprite_y =
-        (int'(pixel.y) - int'(position.y)) * height
-        / display_height;
+    sprite_y = (int'(pixel.y) - int'(position.y));
 
     pixel_index = sprite_y * width + sprite_x;
 
@@ -241,11 +239,9 @@ if (
         color_index = '0;
 
         // Read the pixel's bits, including across byte boundaries.
-        for (int b = 0; b < bits_per_pixel; b++) begin
-            color_index[bits_per_pixel - 1 - b] =
-                sprite_mem[(bit_address + b) / 8]
-                          [7 - ((bit_address + b) % 8)];
-        end
+        two = {sprite_mem[bit_address / 8], sprite_mem[bit_address / 8 + 1]};
+        color_index = two >> (16 - (bit_address % 8) - bits_per_pixel);
+        color_index &= (7'd1 << bits_per_pixel) - 1;
 
         // Index zero is transparent.
         if (color_index != 0) begin
@@ -345,30 +341,19 @@ endfunction
 function automatic color_t playing_potholes(input color_t prev_color);
     import game_params::*;
 
+    logic found; 
+    point pos;
+    found = 0; 
+    pos = '0;
     for (int i = 0; i < POTHOLES; i++) begin
-        if (
-            potholes[i].active &&
-            pixel.x >= potholes[i].x &&
-            pixel.x < potholes[i].x + ((potholes[i].size == 0) ? POTHOLE_W0 : (potholes[i].size == 1) ? POTHOLE_W1 : POTHOLE_W2) &&
-            pixel.y >= potholes[i].y &&
-            pixel.y < potholes[i].y + ((potholes[i].size == 0) ? POTHOLE_H0 : (potholes[i].size == 1) ? POTHOLE_H1 : POTHOLE_H2)
-        ) begin
-
-            point pothole_pos;
-            pothole_pos.x = potholes[i].x;
-            pothole_pos.y = potholes[i].y;
-
-            return place_sprite(
-                pothole_pos,
-                prev_color,
-                POTHOLE_SPRITE, 
-                ((potholes[i].size == 0) ? POTHOLE_W0 : (potholes[i].size == 1) ? POTHOLE_W1 : POTHOLE_W2),
-                ((potholes[i].size == 0) ? POTHOLE_H0 : (potholes[i].size == 1) ? POTHOLE_H1 : POTHOLE_H2)
-            );
+        if (potholes[i].active && pixel.x >= potholes[i].x && pixel.x < potholes[i].x + 45 &&
+            pixel.y >= potholes[i].y && pixel.y < potholes[i].y + 40) begin
+            found = 1; pos.x = potholes[i].x; pos.y = potholes[i].y;
         end
-
     end
-
+    if (found) begin
+        return place_sprite(pos, prev_color, POTHOLE_SPRITE, 45, 40);
+    end
     return prev_color;
 
 endfunction
