@@ -396,16 +396,16 @@ function automatic glyph_pixel_t gameover_text();
     text = place_glyph(text, BLACK, 390, 100, 18);
 
 
-    text = place_glyph(text, BLACK,180,(fifty+160), GLYPH_DIGIT_0);
-    text = place_glyph(text, BLACK,200,(fifty+160), savedata.scores[0].player_name[0]);
-    text = place_glyph(text, BLACK,220,(fifty+160), savedata.scores[0].player_name[1]);
-    text = place_glyph(text, BLACK,240,(fifty+160),savedata.scores[0].player_name[2]);
-    text = place_glyph(text, BLACK,260,(fifty+160),savedata.scores[0].player_name[3]);
-    text = place_glyph(text, BLACK,280,(fifty+160), savedata.scores[0].player_name[4]);
+    text = place_glyph(text, BLACK,180,160, GLYPH_DIGIT_0);
+    text = place_glyph(text, BLACK,200,160, savedata.scores[0].player_name[0]);
+    text = place_glyph(text, BLACK,220,160, savedata.scores[0].player_name[1]);
+    text = place_glyph(text, BLACK,240,160,savedata.scores[0].player_name[2]);
+    text = place_glyph(text, BLACK,260,160,savedata.scores[0].player_name[3]);
+    text = place_glyph(text, BLACK,280,160, savedata.scores[0].player_name[4]);
     //score
-    text = place_glyph(text, BLACK, 340,(fifty+160),GLYPH_DIGIT_0 + savedata.scores[0].score_time/10);
-    text = place_glyph(text, BLACK, 360,(fifty+160),GLYPH_DIGIT_0 + (savedata.scores[0].score_time/10) % 10);
-    text = place_glyph(text, BLACK, 380,(fifty+160),GLYPH_DIGIT_0 + savedata.scores[0].score_time % 10);
+    text = place_glyph(text, BLACK, 340,160,GLYPH_DIGIT_0 + savedata.scores[0].score_time/10);
+    text = place_glyph(text, BLACK, 360,160,GLYPH_DIGIT_0 + (savedata.scores[0].score_time/10) % 10);
+    text = place_glyph(text, BLACK, 380,160,GLYPH_DIGIT_0 + savedata.scores[0].score_time % 10);
     return text;
 endfunction
 
