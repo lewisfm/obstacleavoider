@@ -23,11 +23,11 @@ module game_logic (
     output logic [2:0] cursor_col,
     output savedata::name_t name,
     output logic enter,
-    output savedata::savedata_t current_save_data
+    output savedata::savedata_t current_save_data,
+    output logic [13:0] curr_y
 );
 
     logic [6:0] dmg;
-    logic [13:0] curr_y;
     logic new_game, is_hit, curr_input, finished, dead, pressed, game_tick;
     assign curr_input = leftInput | rightInput | upInput | downInput | turbo;
     // Signal to start keyboard.
@@ -52,7 +52,7 @@ module game_logic (
                                             .pothole_positions(pothole_positions));
     state_input u_state_input (.clk(clk), .rst(rst), .y_position(curr_y),
                                 .health(health), .curr_input(curr_input),
-                                .dead(dead), .pressed(pressed),
+                                .dead(dead), .pressed(pressed), .car_x(car_x),
                                 .finished(finished), .new_game(new_game));
     game_state u_game_state(.pressed(pressed), .finished(finished), .dead(dead),
                             .clk(clk), .rst(rst), .frame_tick(frame_tick),

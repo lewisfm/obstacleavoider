@@ -56,7 +56,7 @@ module potholes (
             end
         end
         // Finds last non active pothole slot.
-        for (int y = 0; y < 16; y += 1) begin
+        for (int y = 0; y < MAX_POTHOLES; y += 1) begin
             // Check if active.
             if (~pothole_positions[y].active) begin
                 first_free_slot = y;
@@ -97,6 +97,9 @@ module potholes (
                 pothole_positions[first_free_slot] <= p;
                 left_to_place <= left_to_place - 1;
                 pending_cols[first_pending_col] <= 0;
+            end
+            else if (first_free_slot == 16) begin
+                left_to_place <= 0;
             end
         end
         // Activation logic

@@ -11,7 +11,7 @@ module map (
 
     always_ff @(posedge clk) begin
         if (rst | new_game) begin
-            curr_y <= 80;
+            curr_y <= 200;
         end
         else if (frame_tick) begin
             curr_y <= curr_y + {10'b0, scroll_speed};
