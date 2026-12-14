@@ -25,7 +25,6 @@ module VGA_render #(
     output logic [5:0] rgb
 );
 
-
 //===========Local Variables===========//
 
 // Colors
@@ -39,6 +38,7 @@ localparam color_t YELLOW      = 6'b111100;
 localparam color_t BROWN       = 6'b100100;
 localparam color_t GRAY        = 6'b101010;
 localparam color_t PINK        = 6'b110011;
+reg [7:0] fifty;
 
 // Screen dimensions
 localparam int CAR_SCREEN_Y = 200;
@@ -361,20 +361,21 @@ function automatic glyph_pixel_t leaderboard_text();
     text = place_glyph(text, YELLOW,370,100,1);
     text = place_glyph(text, YELLOW,390,100,18);
     text = place_glyph(text, YELLOW,410,100,4);
-
-    for(int i = 0; i < 5; i++) begin
+    for(fifty = 0; fifty <= 50; fifty = fifty + 50) begin
         // ranking
-        text = place_glyph(text, YELLOW,180,((2*40)+150), GLYPH_DIGIT_0 + i + 1);
-        text = place_glyph(text, YELLOW,200,((2*40)+150), 1);
-        text = place_glyph(text, YELLOW,220,((2*40)+150), 1);
-        text = place_glyph(text, YELLOW,240,((2*40)+150), 1);
-        text = place_glyph(text, YELLOW,260,((2*40)+150), 1);
-        text = place_glyph(text, YELLOW,280,((2*40)+150), 1);
-        text = place_glyph(text, YELLOW,300,((2*40)+150), 1);
+        text = place_glyph(text, YELLOW,180,(fifty+160), GLYPH_DIGIT_0 + fifty/50);
+        text = place_glyph(text, YELLOW,200,(fifty+160), savedata.scores[fifty/50].player_name[0]);
+        text = place_glyph(text, YELLOW,220,(fifty+160), savedata.scores[fifty/50].player_name[1]);
+        text = place_glyph(text, YELLOW,240,(fifty+160),savedata.scores[fifty/50].player_name[2]);
+        text = place_glyph(text, YELLOW,260,(fifty+160),savedata.scores[fifty/50].player_name[3]);
+        text = place_glyph(text, YELLOW,280,(fifty+160), savedata.scores[fifty/50].player_name[4]);
+        //score
+        text = place_glyph(text, YELLOW, 340,(fifty+160),GLYPH_DIGIT_0 + savedata.scores[fifty/50].score_time/10);
+        text = place_glyph(text, YELLOW, 360,(fifty+160),GLYPH_DIGIT_0 + (savedata.scores[fifty/50].score_time/10) % 10);
+        text = place_glyph(text, YELLOW, 380,(fifty+160),GLYPH_DIGIT_0 + savedata.scores[fifty/50].score_time % 10);
     end
     return text;
 endfunction
-
 //===========Gameover===========//
 
 function automatic color_t gameover_background();
@@ -395,6 +396,20 @@ function automatic glyph_pixel_t gameover_text();
     text = place_glyph(text, BLACK, 350, 100, 22);
     text = place_glyph(text, BLACK, 370, 100, 5);
     text = place_glyph(text, BLACK, 390, 100, 18);
+
+    for(fifty = 0; fifty < 250; fifty = 50 + fifty) begin
+        // ranking
+        text = place_glyph(text, BLACK,180,(fifty+160), GLYPH_DIGIT_0 + fifty/50);
+        text = place_glyph(text, BLACK,200,(fifty+160), savedata.scores[fifty/50].player_name[0]);
+        text = place_glyph(text, BLACK,220,(fifty+160), savedata.scores[fifty/50].player_name[1]);
+        text = place_glyph(text, BLACK,240,(fifty+160),savedata.scores[fifty/50].player_name[2]);
+        text = place_glyph(text, BLACK,260,(fifty+160),savedata.scores[fifty/50].player_name[3]);
+        text = place_glyph(text, BLACK,280,(fifty+160), savedata.scores[fifty/50].player_name[4]);
+        //score
+        text = place_glyph(text, BLACK, 340,(fifty+160),GLYPH_DIGIT_0 + savedata.scores[fifty/50].score_time/10);
+        text = place_glyph(text, BLACK, 360,(fifty+160),GLYPH_DIGIT_0 + (savedata.scores[fifty/50].score_time/10) % 10);
+        text = place_glyph(text, BLACK, 380,(fifty+160),GLYPH_DIGIT_0 + savedata.scores[fifty/50].score_time % 10);
+    end
     return text;
 endfunction
 
