@@ -83,11 +83,30 @@ Importing module SB_CARRY from JSON tree.
 Importing module ICESTORM_RAM from JSON tree.
 Importing module ICESTORM_LC from JSON tree.
 Importing module $paramod\SB_LUT4\LUT_INIT=16'0110100110010110 from JSON tree.
+Importing module $paramod$f66b822ef62bf9e86617da71cef9b702f8fc5920\SB_RAM40_4K from JSON tree.
+Importing module $paramod$e9c76aefda7a6d2145f769196f71c032069d2c22\SB_RAM40_4K from JSON tree.
+Importing module $paramod$cef8dab1bf85b82cc7b2538d4765129aba4c68d8\SB_RAM40_4K from JSON tree.
 Importing module $paramod$bebd1cd2836173707f976f8a07eea4b7b64615ad\SB_IO from JSON tree.
+Importing module $paramod$ae0490dd1d5bc8125df2d334cdafca15202baf81\SB_RAM40_4K from JSON tree.
+Importing module $paramod$ac06a310fa14277effe4c053f2d16cdbb31d9869\SB_RAM40_4K from JSON tree.
 Importing module $paramod$__ICE40_CARRY_WRAPPER\LUT=16'0110100110010110\I3_IS_CI=1'1 from JSON tree.
+Importing module $paramod$__ABC9_DELAY\DELAY=32'00000000000000000000000100010010 from JSON tree.
+Importing module $paramod$__ABC9_DELAY\DELAY=32'00000000000000000000000100001011 from JSON tree.
+Importing module $paramod$__ABC9_DELAY\DELAY=32'00000000000000000000000011100000 from JSON tree.
 Importing module $paramod$__ABC9_DELAY\DELAY=32'00000000000000000000000011001011 from JSON tree.
+Importing module $paramod$__ABC9_DELAY\DELAY=32'00000000000000000000000010100001 from JSON tree.
+Importing module $paramod$__ABC9_DELAY\DELAY=32'00000000000000000000000010000101 from JSON tree.
+Importing module $paramod$__ABC9_DELAY\DELAY=32'00000000000000000000000001100010 from JSON tree.
 Importing module $paramod$__ABC9_DELAY\DELAY=32'00000000000000000000000000010101 from JSON tree.
+Importing module $paramod$9f54f14717f2408c8b3bb10631e7a22f8254fa89\SB_RAM40_4K from JSON tree.
+Importing module $paramod$6ac9f3b2a3c73734ebb41baf39ce36b6fc594338\SB_RAM40_4K from JSON tree.
+Importing module $paramod$652395708ebda25c5d07bbbd0a7714988e82e23f\SB_RAM40_4K from JSON tree.
+Importing module $paramod$581e6c611137feb70754578cc5c9d5d4c3749662\SB_RAM40_4K from JSON tree.
+Importing module $paramod$445f8e66149c339589836b8bf1c18a26ddbac970\SB_RAM40_4K from JSON tree.
+Importing module $paramod$35f9a6b41dfde6892a7a3e458316998e827c9a25\SB_RAM40_4K from JSON tree.
+Importing module $paramod$241de99cba784598aeff89c5f43a83826cced42c\SB_RAM40_4K from JSON tree.
 Importing module $paramod$2390aa7e6b56252576ef63fbb5308be9b7d47a30\SB_PLL40_CORE from JSON tree.
+Importing module $paramod$0642dd555b95a83f5dfadea2f5bca8ffef8af46f\SB_RAM40_4K from JSON tree.
 Importing module $__ICE40_CARRY_WRAPPER from JSON tree.
 Importing module $__DFF_P__$abc9_flop from JSON tree.
 Importing module $__DFF_N__$abc9_flop from JSON tree.
@@ -101,15 +120,19 @@ Importing module $__ABC9_BARRIER from JSON tree.
 
         +----------Local Count, excluding submodules.
         | 
-     7136 wires
-    22934 wire bits
-     7136 public wires
-    22934 public wire bits
-       11 ports
-      343 port bits
-    12055 cells
-     1034   SB_CARRY
-    11021   SB_LUT4
+     1915 wires
+     4145 wire bits
+     1915 public wires
+     4145 public wire bits
+       15 ports
+      347 port bits
+     2322 cells
+      983   SB_CARRY
+       11   SB_DFF
+        9   SB_DFFSR
+        4   SB_DFFSS
+     1302   SB_LUT4
+       13   SB_RAM40_4K
 
 === car$top.u_game_logic.u_car ===
 
@@ -238,19 +261,19 @@ Importing module $__ABC9_BARRIER from JSON tree.
 
         +----------Local Count, excluding submodules.
         | 
-       79 wires
-      164 wire bits
-       79 public wires
-      164 public wire bits
+       81 wires
+      172 wire bits
+       81 public wires
+      172 public wire bits
        12 ports
        28 port bits
-      113 cells
+      116 cells
         7   SB_CARRY
         2   SB_DFF
         9   SB_DFFE
        17   SB_DFFESR
         8   SB_DFFSR
-       70   SB_LUT4
+       73   SB_LUT4
 
 === is_hit$top.u_game_logic.u_is_hit ===
 
@@ -271,10 +294,10 @@ Importing module $__ABC9_BARRIER from JSON tree.
 
         +----------Local Count, excluding submodules.
         | 
-      140 wires
-      254 wire bits
-      140 public wires
-      254 public wire bits
+      141 wires
+      257 wire bits
+      141 public wires
+      257 public wire bits
        15 ports
        48 port bits
       170 cells
@@ -322,18 +345,18 @@ Importing module $__ABC9_BARRIER from JSON tree.
 
         +----------Local Count, excluding submodules.
         | 
-      334 wires
-      715 wire bits
-      334 public wires
-      715 public wire bits
+      332 wires
+      714 wire bits
+      332 public wires
+      714 public wire bits
         6 ports
        76 port bits
-      479 cells
+      476 cells
       120   SB_CARRY
        58   SB_DFF
        55   SB_DFFESR
         2   SB_DFFESS
-      244   SB_LUT4
+      241   SB_LUT4
         1 submodules
         1   rng$top.u_game_logic.u_potholes.u_rng
 
@@ -383,20 +406,20 @@ Importing module $__ABC9_BARRIER from JSON tree.
 
         +----------Local Count, excluding submodules.
         | 
-      417 wires
-     1577 wire bits
-      417 public wires
-     1577 public wire bits
+      412 wires
+     1548 wire bits
+      412 public wires
+     1548 public wire bits
         9 ports
       423 port bits
-      752 cells
+      738 cells
         3   SB_CARRY
         2   SB_DFFE
       221   SB_DFFESR
         2   SB_DFFESS
         7   SB_DFFSR
         1   SB_DFFSS
-      516   SB_LUT4
+      502   SB_LUT4
         1 submodules
         1   i2c_controller$top.u_game_logic.u_leaderboard.u_save_load.i2cc
 
@@ -434,10 +457,10 @@ Importing module $__ABC9_BARRIER from JSON tree.
 
         +----------Local Count, excluding submodules.
         | 
-       42 wires
-      418 wire bits
-       42 public wires
-      418 public wire bits
+       44 wires
+      420 wire bits
+       44 public wires
+      420 public wire bits
        13 ports
        25 port bits
         4 cells
@@ -485,8 +508,8 @@ Importing module $__ABC9_BARRIER from JSON tree.
 
         +----------Count including submodules.
         | 
-    15589 top
-    12055 VGA_render$top.renderer
+     5842 top
+     2322 VGA_render$top.renderer
       114 controls$top.u_controls
         3 game_logic$top.u_game_logic
        51   car$top.u_game_logic.u_car
@@ -499,10 +522,10 @@ Importing module $__ABC9_BARRIER from JSON tree.
       257   is_hit$top.u_game_logic.u_is_hit
       170   keyboard$top.u_game_logic.u_keyboard
       877   leaderboard$top.u_game_logic.u_leaderboard
-      752     save_load$top.u_game_logic.u_leaderboard.u_save_load
-      113       i2c_controller$top.u_game_logic.u_leaderboard.u_save_load.i2cc
+      738     save_load$top.u_game_logic.u_leaderboard.u_save_load
+      116       i2c_controller$top.u_game_logic.u_leaderboard.u_save_load.i2cc
        43   map$top.u_game_logic.u_map
-      479   potholes$top.u_game_logic.u_potholes
+      476   potholes$top.u_game_logic.u_potholes
        53     rng$top.u_game_logic.u_potholes.u_rng
        12   rising_edge_inputs$top.u_game_logic.u_rising_edge_inputs
        44   state_input$top.u_game_logic.u_state_input
@@ -511,32 +534,33 @@ Importing module $__ABC9_BARRIER from JSON tree.
 
         +----------Count including submodules.
         | 
-     9693 wires
-    30304 wire bits
-     9693 public wires
-    30304 public wire bits
-      218 ports
-     2118 port bits
+     4470 wires
+    11498 wire bits
+     4470 public wires
+    11498 public wire bits
+      222 ports
+     2122 port bits
         - memories
         - memory bits
         - processes
-    15589 cells
-     1606   SB_CARRY
-       63   SB_DFF
+     5842 cells
+     1555   SB_CARRY
+       74   SB_DFF
       227   SB_DFFE
       487   SB_DFFESR
        16   SB_DFFESS
-      147   SB_DFFSR
-        1   SB_DFFSS
+      156   SB_DFFSR
+        5   SB_DFFSS
         2   SB_IO
-    13039   SB_LUT4
+     3306   SB_LUT4
         1   SB_PLL40_CORE
+       13   SB_RAM40_4K
         4 submodules
         1   VGA_render$top.renderer
         1   controls$top.u_controls
         1   game_logic$top.u_game_logic
         1   vga$top.vga_sync
 
-End of script. Logfile hash: 7e7bcf0cf9
+End of script. Logfile hash: 00750fc36d
 Yosys 0.71+77 (git sha1 11d972c20, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
 Time spent: 50% 2x read_json (0 sec), 50% 1x stat (0 sec)

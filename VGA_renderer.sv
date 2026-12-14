@@ -316,6 +316,12 @@ function automatic sprite_pixel_t playing_potholes();
     point pos;
     found = 0;
     pos = '0;
+    logic active;
+    logic greater_equalx;
+    logic less_thanx;
+    logic greater_equaly;
+    logic less_thany;
+    active = potholes[i].active;
     for (int i = 0; i < POTHOLES; i++) begin
         if (
             potholes[i].active &&
@@ -557,19 +563,23 @@ always_ff @(posedge clk) begin
 end
 
 // Final video output - use glyph data and rendered pixel to decide what to show.
+logic [5:0] rgb_next;
 always_comb begin
     if (!rendered_video)
-        rgb = BLACK;
+        rgb_next = BLACK;
     // To show text color - must be inside text bounding box & inside the actual text shape too.
     else if (rendered_text.hit && in_text_mask)
-        rgb = rendered_text.color;
+        rgb_next = rendered_text.color;
     // For these sprites, 0 is the alpha color.
     else if (car_hit_q && car_index != 0)
-        rgb = palette_mem[car_index - 1];
+        rgb_next = palette_mem[car_index - 1];
     else if (pothole_hit_q && pothole_index != 0)
-        rgb = palette_mem[pothole_index - 1];
+        rgb_next = palette_mem[pothole_index - 1];
     else
-        rgb = rendered_scene;
+        rgb_next = rendered_scene;
+end
+always_ff @(posedge clk) begin
+    rgb <= rgb_next;
 end
 
 endmodule
