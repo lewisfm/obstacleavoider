@@ -71,7 +71,7 @@ module game_state (
                 end
             end
             win_game: begin
-                if (counter >= END_DELAY && pressed && enter) begin
+                if (counter >= END_DELAY && pressed) begin
                     next_state = start_screen;
                 end
                 else begin
