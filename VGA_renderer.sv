@@ -274,12 +274,12 @@ function automatic color_t playing_background();
     if (pixel.x < 100 || pixel.x > 380) begin
 
         if ((pixel.y / 4) % 2 == 1)
-            if ((pixel.x / 4) % 2 == 1)
+            if (pixel.x % 3 == 0)
                 return GREEN;
             else
                 return DARK_GREEN;
-        else
-            if ((pixel.x / 4) % 2 == 1)
+        else 
+            if (pixel.x % 3 == 0)
                 return DIRTY_GREEN;
             else 
                 return LIGHT_GREEN;
