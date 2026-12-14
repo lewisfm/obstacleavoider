@@ -40,11 +40,11 @@ package game_params;
     localparam logic [5:0] POTHOLE_H0 = 12;
     localparam logic [5:0] POTHOLE_H1 = 16;
     localparam logic [5:0] POTHOLE_H2 = 20;   // already there
-    localparam CAR_W = 80;
-    localparam CAR_H = 160;
+    localparam CAR_W = 61;
+    localparam CAR_H = 103;
     localparam MAX_POTHOLES = 2;
     localparam MIN_Y_DISTANCE_TO_POTHOLES = 40;
-    localparam BOTTOM_Y_DISTANCE_TO_CURR_Y = -140;
+    localparam BOTTOM_Y_DISTANCE_TO_CURR_Y = -200;
 
     // Keyboard params.
     localparam ENTER_LOCATION = 27;
