@@ -214,11 +214,11 @@ function automatic glyph_pixel_t menu_text();
 
     text = NO_GLYPH;
 
-    text = place_glyph(text, PINK, 270, 460, 19);
-    text = place_glyph(text, PINK, 290, 460, 20);
-    text = place_glyph(text, PINK, 310, 460, 1);
-    text = place_glyph(text, PINK, 330, 460, 18);
-    text = place_glyph(text, PINK, 350, 460, 20);
+    text = place_glyph(text, PINK, 270, 230, 19);
+    text = place_glyph(text, PINK, 290, 230, 20);
+    text = place_glyph(text, PINK, 310, 230, 1);
+    text = place_glyph(text, PINK, 330, 230, 18);
+    text = place_glyph(text, PINK, 350, 230, 20);
 
     return text;
 
@@ -315,23 +315,23 @@ function automatic glyph_pixel_t playing_stats();
     text = NO_GLYPH;
 
     // Minutes: tens digit
-    text = place_glyph(text, WHITE, 270, 410,
+    text = place_glyph(text, WHITE, 490, 110,
                             GLYPH_DIGIT_0 + minutes / 10);
 
     // Minutes: ones digit
-    text = place_glyph(text, WHITE, 290, 410,
+    text = place_glyph(text, WHITE, 510, 110,
                             GLYPH_DIGIT_0 + minutes % 10);
 
     // Colon
-    text = place_glyph(text, WHITE, 310, 410,
+    text = place_glyph(text, WHITE, 530, 110,
                             GLYPH_COLON);
 
     // Seconds: tens digit
-    text = place_glyph(text, WHITE, 330, 410,
+    text = place_glyph(text, WHITE, 550, 110,
                             GLYPH_DIGIT_0 + seconds / 10);
 
     // Seconds: ones digit
-    text = place_glyph(text, WHITE, 350, 410,
+    text = place_glyph(text, WHITE, 570, 110,
                             GLYPH_DIGIT_0 + seconds % 10);
 
     return text;
