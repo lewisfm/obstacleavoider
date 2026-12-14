@@ -307,11 +307,11 @@ function automatic glyph_pixel_t playing_stats();
 
     // Minutes: tens digit
     text = place_glyph(text, WHITE, 490, 110,
-                            27 + minutes / 10);
+                            27 + int'(minutes / 10));
 
     // Minutes: ones digit
     text = place_glyph(text, WHITE, 510, 110,
-                            27 + minutes % 10);
+                            GLYPH_DIGIT_0 + int'(minutes % 10));
 
     // Colon
     text = place_glyph(text, WHITE, 530, 110,
@@ -319,19 +319,19 @@ function automatic glyph_pixel_t playing_stats();
 
     // Seconds: tens digit
     text = place_glyph(text, WHITE, 550, 110,
-                            GLYPH_DIGIT_0 + seconds / 10);
+                            GLYPH_DIGIT_0 + int'(seconds / 10));
 
     // Seconds: ones digit
     text = place_glyph(text, WHITE, 570, 110,
-                            GLYPH_DIGIT_0 + seconds % 10);
+                            GLYPH_DIGIT_0 + int'(seconds % 10));
     
     //HEALTH STATS
     text = place_glyph(text, LIGHT_GREEN,510, 350,
-                            GLYPH_DIGIT_0 + health / 100);
+                            GLYPH_DIGIT_0 + int'(health / 100));
     text = place_glyph(text, LIGHT_GREEN,530, 350,
-                            GLYPH_DIGIT_0 + (health / 10) % 10);
+                            GLYPH_DIGIT_0 + int'((health / 10) % 10));
     text = place_glyph(text, LIGHT_GREEN,550, 350,
-                            GLYPH_DIGIT_0+ health % 10);
+                            GLYPH_DIGIT_0 + int'(health % 10));
     return text;
 endfunction
 
