@@ -139,8 +139,8 @@ function automatic glyph_pixel_t place_glyph(
 );
 
     if (
-        pixel.x >= x & pixel.x < x + $unsigned(10'(GLYPH_SIZE))&&
-        pixel.y >= y & pixel.y < y + $unsigned(10'(GLYPH_SIZE))
+        pixel.x >= x & pixel.x < x + GLYPH_SIZE&&
+        pixel.y >= y & pixel.y < y + GLYPH_SIZE
     ) begin
         place_glyph.hit = 1;
         place_glyph.addr = glyph * GLYPH_PIXELS + (pixel.y - y) * GLYPH_SIZE + (pixel.x - x);
