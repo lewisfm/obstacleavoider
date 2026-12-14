@@ -380,13 +380,8 @@ function automatic glyph_pixel_t ranks(
         9: glyph = GLYPH_DIGIT_0 + (score / 10) % 10;
         default: glyph = GLYPH_DIGIT_0 + score & 10;
     endcase
-    if (in_row && in_column && column != 7) begin
-        text.hit = 1;
-        text.glyph = glyph;
-        text.dx = pixel.x - column_x;
-        text.dy = pixel.y - row_y;
-        text.color = color;
-    end
+    if (in_row && in_column && column != 7)
+        text = place_glyph(text, color, column_x, row_y, glyph);
     return text;
 endfunction
     
