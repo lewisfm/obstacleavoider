@@ -573,11 +573,3 @@ always_comb begin
 end
 
 endmodule
-
-/*
-TODO:
-    - currently place_sprite uses a max sprite size of 12800 pixels (not optimal)
-        - This is because verilog does not allow dynamic array sizes
-    - possbility: Store all sprites in a single array and store offsets for each sprite
-        - would need to consider same/different color palettes.
-*/
