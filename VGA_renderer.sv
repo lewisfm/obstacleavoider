@@ -506,10 +506,10 @@ function automatic color_t gameover_background();
     end
 endfunction
 
-
 function automatic glyph_pixel_t gameover_text();
     glyph_pixel_t text;
     text = NO_GLYPH;
+
     // game over
     text = place_glyph(text, WHITE, 230,100 , 7);
     text = place_glyph(text, WHITE, 270, 100, 13);

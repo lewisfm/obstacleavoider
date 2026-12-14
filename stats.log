@@ -1,0 +1,542 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71+77 (git sha1 11d972c20, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+
+-- Running command `read_json _build/default/hardware.json; stat -top top' --
+
+1. Executing JSON frontend.
+Importing module xy_speed$top.u_game_logic.u_car.u_xy_speed from JSON tree.
+Importing module vga$top.vga_sync from JSON tree.
+Importing module top from JSON tree.
+Importing module timer$top.u_game_logic.u_timer from JSON tree.
+Importing module state_input$top.u_game_logic.u_state_input from JSON tree.
+Importing module save_load$top.u_game_logic.u_leaderboard.u_save_load from JSON tree.
+Importing module rng$top.u_game_logic.u_potholes.u_rng from JSON tree.
+Importing module rng$top.u_game_logic.u_hit.u_rng from JSON tree.
+Importing module rising_edge_inputs$top.u_game_logic.u_rising_edge_inputs from JSON tree.
+Importing module potholes$top.u_game_logic.u_potholes from JSON tree.
+Importing module map$top.u_game_logic.u_map from JSON tree.
+Importing module leaderboard$top.u_game_logic.u_leaderboard from JSON tree.
+Importing module keyboard$top.u_game_logic.u_keyboard from JSON tree.
+Importing module is_hit$top.u_game_logic.u_is_hit from JSON tree.
+Importing module i2c_controller$top.u_game_logic.u_leaderboard.u_save_load.i2cc from JSON tree.
+Importing module hit$top.u_game_logic.u_hit from JSON tree.
+Importing module health$top.u_game_logic.u_health from JSON tree.
+Importing module game_state$top.u_game_logic.u_game_state from JSON tree.
+Importing module game_logic$top.u_game_logic from JSON tree.
+Importing module convert_to_screen$top.u_game_logic.u_convert_to_screen from JSON tree.
+Importing module controls$top.u_controls from JSON tree.
+Importing module car$top.u_game_logic.u_car from JSON tree.
+Importing module VGA_render$top.renderer from JSON tree.
+Importing module SB_WARMBOOT from JSON tree.
+Importing module SB_SPRAM256KA from JSON tree.
+Importing module SB_SPI from JSON tree.
+Importing module SB_RGB_DRV from JSON tree.
+Importing module SB_RGBA_DRV from JSON tree.
+Importing module SB_RAM40_4KNW from JSON tree.
+Importing module SB_RAM40_4KNRNW from JSON tree.
+Importing module SB_RAM40_4KNR from JSON tree.
+Importing module SB_RAM40_4K from JSON tree.
+Importing module SB_PLL40_PAD from JSON tree.
+Importing module SB_PLL40_CORE from JSON tree.
+Importing module SB_PLL40_2_PAD from JSON tree.
+Importing module SB_PLL40_2F_PAD from JSON tree.
+Importing module SB_PLL40_2F_CORE from JSON tree.
+Importing module SB_MAC16 from JSON tree.
+Importing module SB_LUT4 from JSON tree.
+Importing module SB_LFOSC from JSON tree.
+Importing module SB_LED_DRV_CUR from JSON tree.
+Importing module SB_LEDDA_IP from JSON tree.
+Importing module SB_IO_OD from JSON tree.
+Importing module SB_IO_I3C from JSON tree.
+Importing module SB_IO from JSON tree.
+Importing module SB_I2C from JSON tree.
+Importing module SB_HFOSC from JSON tree.
+Importing module SB_GB_IO from JSON tree.
+Importing module SB_GB from JSON tree.
+Importing module SB_FILTER_50NS from JSON tree.
+Importing module SB_DFFSS from JSON tree.
+Importing module SB_DFFSR from JSON tree.
+Importing module SB_DFFS from JSON tree.
+Importing module SB_DFFR from JSON tree.
+Importing module SB_DFFNSS from JSON tree.
+Importing module SB_DFFNSR from JSON tree.
+Importing module SB_DFFNS from JSON tree.
+Importing module SB_DFFNR from JSON tree.
+Importing module SB_DFFNESS from JSON tree.
+Importing module SB_DFFNESR from JSON tree.
+Importing module SB_DFFNES from JSON tree.
+Importing module SB_DFFNER from JSON tree.
+Importing module SB_DFFNE from JSON tree.
+Importing module SB_DFFN from JSON tree.
+Importing module SB_DFFESS from JSON tree.
+Importing module SB_DFFESR from JSON tree.
+Importing module SB_DFFES from JSON tree.
+Importing module SB_DFFER from JSON tree.
+Importing module SB_DFFE from JSON tree.
+Importing module SB_DFF from JSON tree.
+Importing module SB_CARRY from JSON tree.
+Importing module ICESTORM_RAM from JSON tree.
+Importing module ICESTORM_LC from JSON tree.
+Importing module $paramod\SB_LUT4\LUT_INIT=16'0110100110010110 from JSON tree.
+Importing module $paramod$bebd1cd2836173707f976f8a07eea4b7b64615ad\SB_IO from JSON tree.
+Importing module $paramod$__ICE40_CARRY_WRAPPER\LUT=16'0110100110010110\I3_IS_CI=1'1 from JSON tree.
+Importing module $paramod$__ABC9_DELAY\DELAY=32'00000000000000000000000011001011 from JSON tree.
+Importing module $paramod$__ABC9_DELAY\DELAY=32'00000000000000000000000000010101 from JSON tree.
+Importing module $paramod$2390aa7e6b56252576ef63fbb5308be9b7d47a30\SB_PLL40_CORE from JSON tree.
+Importing module $__ICE40_CARRY_WRAPPER from JSON tree.
+Importing module $__DFF_P__$abc9_flop from JSON tree.
+Importing module $__DFF_N__$abc9_flop from JSON tree.
+Importing module $__ABC9_SCC_BREAKER from JSON tree.
+Importing module $__ABC9_DELAY from JSON tree.
+Importing module $__ABC9_BARRIER from JSON tree.
+
+2. Printing statistics.
+
+=== VGA_render$top.renderer ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     1672 wires
+     4296 wire bits
+     1672 public wires
+     4296 public wire bits
+       10 ports
+      342 port bits
+     2361 cells
+      599   SB_CARRY
+     1762   SB_LUT4
+
+=== car$top.u_game_logic.u_car ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       51 wires
+       93 wire bits
+       51 public wires
+       93 public wire bits
+       11 ports
+       23 port bits
+       49 cells
+       16   SB_CARRY
+        5   SB_DFFESR
+        5   SB_DFFESS
+       23   SB_LUT4
+        1 submodules
+        1   xy_speed$top.u_game_logic.u_car.u_xy_speed
+
+=== controls$top.u_controls ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       84 wires
+      137 wire bits
+       84 public wires
+      137 public wire bits
+        5 ports
+       12 port bits
+      114 cells
+       38   SB_CARRY
+       15   SB_DFFE
+       21   SB_DFFSR
+       40   SB_LUT4
+
+=== convert_to_screen$top.u_game_logic.u_convert_to_screen ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       76 wires
+      281 wire bits
+       76 public wires
+      281 public wire bits
+        7 ports
+      144 port bits
+      135 cells
+       13   SB_CARRY
+       53   SB_DFFESR
+       69   SB_LUT4
+
+=== game_logic$top.u_game_logic ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       40 wires
+      452 wire bits
+       40 public wires
+      452 public wire bits
+       24 ports
+      370 port bits
+        3 cells
+        3   SB_LUT4
+       13 submodules
+        1   car$top.u_game_logic.u_car
+        1   convert_to_screen$top.u_game_logic.u_convert_to_screen
+        1   game_state$top.u_game_logic.u_game_state
+        1   health$top.u_game_logic.u_health
+        1   hit$top.u_game_logic.u_hit
+        1   is_hit$top.u_game_logic.u_is_hit
+        1   keyboard$top.u_game_logic.u_keyboard
+        1   leaderboard$top.u_game_logic.u_leaderboard
+        1   map$top.u_game_logic.u_map
+        1   potholes$top.u_game_logic.u_potholes
+        1   rising_edge_inputs$top.u_game_logic.u_rising_edge_inputs
+        1   state_input$top.u_game_logic.u_state_input
+        1   timer$top.u_game_logic.u_timer
+
+=== game_state$top.u_game_logic.u_game_state ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       37 wires
+       53 wire bits
+       37 public wires
+       53 public wire bits
+        9 ports
+       10 port bits
+       39 cells
+       10   SB_CARRY
+       10   SB_DFFESR
+       19   SB_LUT4
+
+=== health$top.u_game_logic.u_health ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       29 wires
+       63 wire bits
+       29 public wires
+       63 public wire bits
+        6 ports
+       18 port bits
+       30 cells
+        7   SB_CARRY
+        4   SB_DFFESR
+        3   SB_DFFESS
+       16   SB_LUT4
+
+=== hit$top.u_game_logic.u_hit ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       16 wires
+       70 wire bits
+       16 public wires
+       70 public wire bits
+        6 ports
+       12 port bits
+       14 cells
+        6   SB_DFFESR
+        8   SB_LUT4
+        1 submodules
+        1   rng$top.u_game_logic.u_hit.u_rng
+
+=== i2c_controller$top.u_game_logic.u_leaderboard.u_save_load.i2cc ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       82 wires
+      178 wire bits
+       82 public wires
+      178 public wire bits
+       12 ports
+       28 port bits
+      114 cells
+        6   SB_CARRY
+        2   SB_DFF
+        9   SB_DFFE
+       17   SB_DFFESR
+        7   SB_DFFSR
+       73   SB_LUT4
+
+=== is_hit$top.u_game_logic.u_is_hit ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      238 wires
+      418 wire bits
+      238 public wires
+      418 public wire bits
+        8 ports
+       87 port bits
+      259 cells
+      113   SB_CARRY
+       14   SB_DFFESR
+      132   SB_LUT4
+
+=== keyboard$top.u_game_logic.u_keyboard ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      140 wires
+      254 wire bits
+      140 public wires
+      254 public wire bits
+       15 ports
+       48 port bits
+      170 cells
+       44   SB_CARRY
+       39   SB_DFFESR
+       87   SB_LUT4
+
+=== leaderboard$top.u_game_logic.u_leaderboard ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      617 wires
+     1973 wire bits
+      617 public wires
+     1973 public wire bits
+       14 ports
+      259 port bits
+      877 cells
+       61   SB_CARRY
+      201   SB_DFFE
+        9   SB_DFFESR
+        1   SB_DFFESS
+        1   SB_DFFSR
+      604   SB_LUT4
+        1 submodules
+        1   save_load$top.u_game_logic.u_leaderboard.u_save_load
+
+=== map$top.u_game_logic.u_map ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       35 wires
+       52 wire bits
+       35 public wires
+       52 public wire bits
+        6 ports
+       22 port bits
+       43 cells
+       13   SB_CARRY
+       11   SB_DFFESR
+        3   SB_DFFESS
+       16   SB_LUT4
+
+=== potholes$top.u_game_logic.u_potholes ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      343 wires
+      735 wire bits
+      343 public wires
+      735 public wire bits
+        6 ports
+       76 port bits
+      496 cells
+      122   SB_CARRY
+       58   SB_DFF
+       55   SB_DFFESR
+        2   SB_DFFESS
+      259   SB_LUT4
+        1 submodules
+        1   rng$top.u_game_logic.u_potholes.u_rng
+
+=== rising_edge_inputs$top.u_game_logic.u_rising_edge_inputs ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       21 wires
+       21 wire bits
+       21 public wires
+       21 public wire bits
+       14 ports
+       14 port bits
+       12 cells
+        5   SB_DFFESR
+        7   SB_LUT4
+
+=== rng$top.u_game_logic.u_hit.u_rng ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        7 wires
+       56 wire bits
+        7 public wires
+       56 public wire bits
+        4 ports
+       53 port bits
+       53 cells
+       50   SB_DFFSR
+        3   SB_LUT4
+
+=== rng$top.u_game_logic.u_potholes.u_rng ===
+
+        +----------Local Count, excluding submodules.
+        | 
+        7 wires
+       56 wire bits
+        7 public wires
+       56 public wire bits
+        4 ports
+       53 port bits
+       53 cells
+       50   SB_DFFSR
+        3   SB_LUT4
+
+=== save_load$top.u_game_logic.u_leaderboard.u_save_load ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      417 wires
+     1577 wire bits
+      417 public wires
+     1577 public wire bits
+        9 ports
+      423 port bits
+      752 cells
+        3   SB_CARRY
+        2   SB_DFFE
+      221   SB_DFFESR
+        2   SB_DFFESS
+        7   SB_DFFSR
+        1   SB_DFFSS
+      516   SB_LUT4
+        1 submodules
+        1   i2c_controller$top.u_game_logic.u_leaderboard.u_save_load.i2cc
+
+=== state_input$top.u_game_logic.u_state_input ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       45 wires
+       78 wire bits
+       45 public wires
+       78 public wire bits
+       10 ports
+       38 port bits
+       39 cells
+       26   SB_CARRY
+        3   SB_DFF
+       10   SB_LUT4
+
+=== timer$top.u_game_logic.u_timer ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       45 wires
+       82 wire bits
+       45 public wires
+       82 public wire bits
+        6 ports
+       14 port bits
+       56 cells
+        9   SB_CARRY
+       16   SB_DFFESR
+       31   SB_LUT4
+
+=== top ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       42 wires
+      418 wire bits
+       42 public wires
+      418 public wire bits
+       13 ports
+       25 port bits
+        4 cells
+        2   SB_IO
+        1   SB_LUT4
+        1   SB_PLL40_CORE
+        4 submodules
+        1   VGA_render$top.renderer
+        1   controls$top.u_controls
+        1   game_logic$top.u_game_logic
+        1   vga$top.vga_sync
+
+=== vga$top.vga_sync ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       85 wires
+      138 wire bits
+       85 public wires
+      138 public wire bits
+        7 ports
+       25 port bits
+      105 cells
+       46   SB_CARRY
+       10   SB_DFFESR
+       10   SB_DFFSR
+       39   SB_LUT4
+
+=== xy_speed$top.u_game_logic.u_car.u_xy_speed ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      102 wires
+      206 wire bits
+      102 public wires
+      206 public wire bits
+       11 ports
+       21 port bits
+      130 cells
+       33   SB_CARRY
+       12   SB_DFFESR
+       85   SB_LUT4
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+     5908 top
+     2361 VGA_render$top.renderer
+      114 controls$top.u_controls
+        3 game_logic$top.u_game_logic
+       49   car$top.u_game_logic.u_car
+      130     xy_speed$top.u_game_logic.u_car.u_xy_speed
+      135   convert_to_screen$top.u_game_logic.u_convert_to_screen
+       39   game_state$top.u_game_logic.u_game_state
+       30   health$top.u_game_logic.u_health
+       14   hit$top.u_game_logic.u_hit
+       53     rng$top.u_game_logic.u_hit.u_rng
+      259   is_hit$top.u_game_logic.u_is_hit
+      170   keyboard$top.u_game_logic.u_keyboard
+      877   leaderboard$top.u_game_logic.u_leaderboard
+      752     save_load$top.u_game_logic.u_leaderboard.u_save_load
+      114       i2c_controller$top.u_game_logic.u_leaderboard.u_save_load.i2cc
+       43   map$top.u_game_logic.u_map
+      496   potholes$top.u_game_logic.u_potholes
+       53     rng$top.u_game_logic.u_potholes.u_rng
+       12   rising_edge_inputs$top.u_game_logic.u_rising_edge_inputs
+       39   state_input$top.u_game_logic.u_state_input
+       56   timer$top.u_game_logic.u_timer
+      105 vga$top.vga_sync
+
+        +----------Count including submodules.
+        | 
+     4231 wires
+    11687 wire bits
+     4231 public wires
+    11687 public wire bits
+      217 ports
+     2117 port bits
+        - memories
+        - memory bits
+        - processes
+     5908 cells
+     1159   SB_CARRY
+       63   SB_DFF
+      227   SB_DFFE
+      487   SB_DFFESR
+       16   SB_DFFESS
+      146   SB_DFFSR
+        1   SB_DFFSS
+        2   SB_IO
+     3806   SB_LUT4
+        1   SB_PLL40_CORE
+        4 submodules
+        1   VGA_render$top.renderer
+        1   controls$top.u_controls
+        1   game_logic$top.u_game_logic
+        1   vga$top.vga_sync
+
+End of script. Logfile hash: f9033ade5b
+Yosys 0.71+77 (git sha1 11d972c20, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+Time spent: 50% 2x read_json (0 sec), 50% 1x stat (0 sec)
