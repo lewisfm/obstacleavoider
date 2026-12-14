@@ -1,0 +1,102 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71+77 (git sha1 11d972c20, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+
+-- Running command `read_json _build/default/hardware.json; stat -top top' --
+
+1. Executing JSON frontend.
+Importing module top from JSON tree.
+Importing module SB_WARMBOOT from JSON tree.
+Importing module SB_SPRAM256KA from JSON tree.
+Importing module SB_SPI from JSON tree.
+Importing module SB_RGB_DRV from JSON tree.
+Importing module SB_RGBA_DRV from JSON tree.
+Importing module SB_RAM40_4KNW from JSON tree.
+Importing module SB_RAM40_4KNRNW from JSON tree.
+Importing module SB_RAM40_4KNR from JSON tree.
+Importing module SB_RAM40_4K from JSON tree.
+Importing module SB_PLL40_PAD from JSON tree.
+Importing module SB_PLL40_CORE from JSON tree.
+Importing module SB_PLL40_2_PAD from JSON tree.
+Importing module SB_PLL40_2F_PAD from JSON tree.
+Importing module SB_PLL40_2F_CORE from JSON tree.
+Importing module SB_MAC16 from JSON tree.
+Importing module SB_LUT4 from JSON tree.
+Importing module SB_LFOSC from JSON tree.
+Importing module SB_LED_DRV_CUR from JSON tree.
+Importing module SB_LEDDA_IP from JSON tree.
+Importing module SB_IO_OD from JSON tree.
+Importing module SB_IO_I3C from JSON tree.
+Importing module SB_IO from JSON tree.
+Importing module SB_I2C from JSON tree.
+Importing module SB_HFOSC from JSON tree.
+Importing module SB_GB_IO from JSON tree.
+Importing module SB_GB from JSON tree.
+Importing module SB_FILTER_50NS from JSON tree.
+Importing module SB_DFFSS from JSON tree.
+Importing module SB_DFFSR from JSON tree.
+Importing module SB_DFFS from JSON tree.
+Importing module SB_DFFR from JSON tree.
+Importing module SB_DFFNSS from JSON tree.
+Importing module SB_DFFNSR from JSON tree.
+Importing module SB_DFFNS from JSON tree.
+Importing module SB_DFFNR from JSON tree.
+Importing module SB_DFFNESS from JSON tree.
+Importing module SB_DFFNESR from JSON tree.
+Importing module SB_DFFNES from JSON tree.
+Importing module SB_DFFNER from JSON tree.
+Importing module SB_DFFNE from JSON tree.
+Importing module SB_DFFN from JSON tree.
+Importing module SB_DFFESS from JSON tree.
+Importing module SB_DFFESR from JSON tree.
+Importing module SB_DFFES from JSON tree.
+Importing module SB_DFFER from JSON tree.
+Importing module SB_DFFE from JSON tree.
+Importing module SB_DFF from JSON tree.
+Importing module SB_CARRY from JSON tree.
+Importing module ICESTORM_RAM from JSON tree.
+Importing module ICESTORM_LC from JSON tree.
+Importing module $paramod\SB_LUT4\LUT_INIT=16'0110100110010110 from JSON tree.
+Importing module $paramod$bebd1cd2836173707f976f8a07eea4b7b64615ad\SB_IO from JSON tree.
+Importing module $paramod$__ICE40_CARRY_WRAPPER\LUT=16'0110100110010110\I3_IS_CI=1'1 from JSON tree.
+Importing module $paramod$__ABC9_DELAY\DELAY=32'00000000000000000000000011001011 from JSON tree.
+Importing module $paramod$__ABC9_DELAY\DELAY=32'00000000000000000000000000010101 from JSON tree.
+Importing module $paramod$2390aa7e6b56252576ef63fbb5308be9b7d47a30\SB_PLL40_CORE from JSON tree.
+Importing module $__ICE40_CARRY_WRAPPER from JSON tree.
+Importing module $__DFF_P__$abc9_flop from JSON tree.
+Importing module $__DFF_N__$abc9_flop from JSON tree.
+Importing module $__ABC9_SCC_BREAKER from JSON tree.
+Importing module $__ABC9_DELAY from JSON tree.
+Importing module $__ABC9_BARRIER from JSON tree.
+
+2. Printing statistics.
+
+=== top ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     5204 wires
+    12453 wire bits
+     5204 public wires
+    12453 public wire bits
+       13 ports
+       25 port bits
+     7541 cells
+     1545   SB_CARRY
+       67   SB_DFF
+      227   SB_DFFE
+      484   SB_DFFESR
+       16   SB_DFFESS
+      146   SB_DFFSR
+        1   SB_DFFSS
+        2   SB_IO
+     5052   SB_LUT4
+        1   SB_PLL40_CORE
+
+End of script. Logfile hash: bd60044cc5
+Yosys 0.71+77 (git sha1 11d972c20, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
+Time spent: 50% 2x read_json (0 sec), 50% 1x stat (0 sec)
