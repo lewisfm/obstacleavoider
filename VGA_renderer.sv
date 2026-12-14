@@ -144,7 +144,7 @@ function automatic glyph_pixel_t place_glyph(
         pixel.y >= y & pixel.y < y + GLYPH_SIZE
     ) begin
         place_glyph.hit = 1;
-        place_glyph.addr = glyph * GLYPH_PIXELS + (pixel.y - y) * GLYPH_SIZE + (pixel.x - x);
+        place_glyph.addr = 14'(glyph * GLYPH_PIXELS + (pixel.y - y) * GLYPH_SIZE + (pixel.x - x));
         place_glyph.color = color;
     end
     else
