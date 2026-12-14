@@ -261,7 +261,7 @@ function automatic color_t playing_background();
         return BLACK;
 
     // Yellow lines, - to make the dashes go down, % 32 as a multiple of 2.
-    relative_y = (int'(pixel.y) - int'(car_pos.y)) % 32;
+    relative_y = (int'(pixel.y) - int'(car_pos.y) + 1024) % 32;
 
     if (
         pixel.x >= 238 &&

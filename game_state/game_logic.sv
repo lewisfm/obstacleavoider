@@ -52,7 +52,7 @@ module game_logic (
                                             .pothole_positions(pothole_positions));
     state_input u_state_input (.clk(clk), .rst(rst), .y_position(curr_y),
                                 .health(health), .curr_input(curr_input),
-                                .dead(dead), .pressed(pressed),
+                                .dead(dead), .pressed(pressed), .car_x(car_x),
                                 .finished(finished), .new_game(new_game));
     game_state u_game_state(.pressed(pressed), .finished(finished), .dead(dead),
                             .clk(clk), .rst(rst), .frame_tick(frame_tick),
