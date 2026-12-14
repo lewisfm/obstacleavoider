@@ -142,7 +142,7 @@ function automatic glyph_pixel_t place_glyph(
 );
 
     if (
-        pixel.x >= x & pixel.x < x + GLYPH_SIZE &
+        pixel.x >= x & pixel.x < x + GLYPH_SIZE &&
         pixel.y >= y & pixel.y < y + GLYPH_SIZE
     ) begin
         place_glyph.hit = 1;
@@ -174,9 +174,9 @@ function automatic color_t place_sprite(
     place_sprite = prev_color;
 
     if (
-        int'(pixel.x) >= int'(position.x) &
-        int'(pixel.x) < int'(position.x) + width &
-        int'(pixel.y) >= int'(position.y) &
+        int'(pixel.x) >= int'(position.x) &&
+        int'(pixel.x) < int'(position.x) + width &&
+        int'(pixel.y) >= int'(position.y) &&
         int'(pixel.y) < int'(position.y) + height
     ) begin
 
@@ -185,7 +185,7 @@ function automatic color_t place_sprite(
 
         sprite_index = sprite_y * width + sprite_x;
 
-        if (sprite_index >= 0 & sprite_index < MAX_SPRITE_PIXELS) begin
+        if (sprite_index >= 0 && sprite_index < MAX_SPRITE_PIXELS) begin
 
             color_index = sprite[sprite_index];
 
@@ -262,8 +262,8 @@ function automatic color_t playing_background();
     relative_y = (int'(pixel.y) - int'(car_pos.y) + 1024) % 32;
 
     if (
-        pixel.x >= 238 &
-        pixel.x < 242 &
+        pixel.x >= 238 &&
+        pixel.x < 242 &&
         relative_y < 20
     )
         return YELLOW;
@@ -287,10 +287,10 @@ function automatic color_t playing_potholes(input color_t prev_color);
     for (int i = 0; i < POTHOLES; i++) begin
 
         if (
-            potholes[i].active &
-            pixel.x >= potholes[i].x &
-            pixel.x < potholes[i].x + ((potholes[i].size == 0) ? POTHOLE_W0 : (potholes[i].size == 1) ? POTHOLE_W1 : POTHOLE_W2) &
-            pixel.y >= potholes[i].y &
+            potholes[i].active &&
+            pixel.x >= potholes[i].x &&
+            pixel.x < potholes[i].x + ((potholes[i].size == 0) ? POTHOLE_W0 : (potholes[i].size == 1) ? POTHOLE_W1 : POTHOLE_W2) &&
+            pixel.y >= potholes[i].y &&
             pixel.y < potholes[i].y + ((potholes[i].size == 0) ? POTHOLE_H0 : (potholes[i].size == 1) ? POTHOLE_H1 : POTHOLE_H2)
         ) begin
             return BROWN;
@@ -310,11 +310,11 @@ function automatic glyph_pixel_t playing_stats();
 
     // Minutes: tens digit
     text = place_glyph(text, WHITE, 490, 110,
-                            GLYPH_DIGIT_0 + minutes / 10);
+                            27 + minutes / 10);
 
     // Minutes: ones digit
     text = place_glyph(text, WHITE, 510, 110,
-                            GLYPH_DIGIT_0 + minutes % 10);
+                            27 + minutes % 10);
 
     // Colon
     text = place_glyph(text, WHITE, 530, 110,
@@ -350,17 +350,6 @@ function automatic glyph_pixel_t leaderboard_text();
     glyph_pixel_t text;
     text = NO_GLYPH;
     // leaderboard word
-    text = place_glyph(text, YELLOW,210,100,12);
-    text = place_glyph(text, YELLOW,230,100,5);
-    text = place_glyph(text, YELLOW,250,100,1);
-    text = place_glyph(text, YELLOW,270,100,4);
-    text = place_glyph(text, YELLOW,290,100,5);
-    text = place_glyph(text, YELLOW,310,100,18);
-    text = place_glyph(text, YELLOW,330,100,2);
-    text = place_glyph(text, YELLOW,350,100,15);
-    text = place_glyph(text, YELLOW,370,100,1);
-    text = place_glyph(text, YELLOW,390,100,18);
-    text = place_glyph(text, YELLOW,410,100,4);
 
     for(int i = 0; i < 5; i++) begin
         // ranking
@@ -434,7 +423,7 @@ always_comb begin
 
     if (!video)
         rgb = BLACK;
-    else if (text.hit & glyphs[text.addr])
+    else if (text.hit && glyphs[text.addr])
         rgb = text.color;
     else
         rgb = scene;
