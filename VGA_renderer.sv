@@ -380,15 +380,15 @@ function automatic glyph_pixel_t gameover_text();
     glyph_pixel_t text;
     text = NO_GLYPH;
     // game over
-    text = place_glyph(text, WHITE, 150, 300, 7);
-    text = place_glyph(text, WHITE, 170, 300, 1);
-    text = place_glyph(text, WHITE, 190, 300, 13);
-    text = place_glyph(text, WHITE, 210, 300, 5);
+    text = place_glyph(text, WHITE, 230,100 , 7);
+    text = place_glyph(text, WHITE, 250, 100, 1);
+    text = place_glyph(text, WHITE, 270, 100, 13);
+    text = place_glyph(text, WHITE, 290, 100, 5);
     // 20 pixel space inbetween words
-    text = place_glyph(text, WHITE, 250, 300, 15);
-    text = place_glyph(text, WHITE, 270, 300, 22);
-    text = place_glyph(text, WHITE, 290, 300, 5);
-    text = place_glyph(text, WHITE, 310, 300, 18);
+    text = place_glyph(text, WHITE, 330, 100, 15);
+    text = place_glyph(text, WHITE, 350, 100, 22);
+    text = place_glyph(text, WHITE, 370, 100, 5);
+    text = place_glyph(text, WHITE, 390, 100, 18);
     return text;
 endfunction
 
