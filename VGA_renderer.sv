@@ -39,21 +39,21 @@ localparam color_t GRAY        = 6'b101010;
 localparam color_t PINK        = 6'b110011;
 
 // Screen dimensions
-localparam int CAR_SCREEN_Y = 200;
+localparam logic[13:0] CAR_SCREEN_Y = 200;
 
 //===========Sprites===========//
 
-localparam int MAX_SPRITE_PIXELS = 12800;
-localparam int MAX_PALETTE_COLORS = 7;
+localparam logic[13:0] MAX_SPRITE_PIXELS = 12800;
+localparam logic[13:0] MAX_PALETTE_COLORS = 7;
 
 // 20x20 1-bit glyphs, stored back to back in one array: colon, A-Z, then 0-9.
 // yosys-slang can't copy between memories in an initial block, so each file is
 // loaded directly into its slot with $readmemb's address range.
-localparam int GLYPH_SIZE = 20;
-localparam int GLYPH_PIXELS = GLYPH_SIZE * GLYPH_SIZE;
-localparam int GLYPH_COLON = 0;
-localparam int GLYPH_DIGIT_0 = 27;
-localparam int GLYPHS = GLYPH_DIGIT_0 + 10;
+localparam logic[13:0] GLYPH_SIZE = 20;
+localparam logic[13:0] GLYPH_PIXELS = GLYPH_SIZE * GLYPH_SIZE;
+localparam logic[13:0] GLYPH_COLON = 0;
+localparam logic[13:0] GLYPH_DIGIT_0 = 27;
+localparam logic[13:0] GLYPHS = GLYPH_DIGIT_0 + 10;
 
 logic glyphs [0:GLYPHS*GLYPH_PIXELS-1];
 
@@ -102,8 +102,8 @@ end
 
 
 // Car sprite
-localparam int CAR_WIDTH  = 80;
-localparam int CAR_HEIGHT = 160;
+localparam logic[13:0] CAR_WIDTH  = 80;
+localparam logic[13:0] CAR_HEIGHT = 160;
 
 logic [2:0] car_sprite [0:MAX_SPRITE_PIXELS-1];
 color_t car_palette [0:MAX_PALETTE_COLORS-1];
@@ -135,7 +135,7 @@ function automatic glyph_pixel_t place_glyph(
     input color_t color,
     input logic [9:0] x,
     input logic [9:0] y,
-    input int glyph
+    input logic [13:0] glyph
 );
 
     if (
@@ -307,11 +307,11 @@ function automatic glyph_pixel_t playing_stats();
 
     // Minutes: tens digit
     text = place_glyph(text, WHITE, 490, 110,
-                            27 + int'(minutes / 10));
+                            27 + 14'(minutes / 10));
 
     // Minutes: ones digit
     text = place_glyph(text, WHITE, 510, 110,
-                            GLYPH_DIGIT_0 + int'(minutes % 10));
+                            GLYPH_DIGIT_0 + 14'(minutes % 10));
 
     // Colon
     text = place_glyph(text, WHITE, 530, 110,
@@ -319,19 +319,19 @@ function automatic glyph_pixel_t playing_stats();
 
     // Seconds: tens digit
     text = place_glyph(text, WHITE, 550, 110,
-                            GLYPH_DIGIT_0 + int'(seconds / 10));
+                            GLYPH_DIGIT_0 + 14'(seconds / 10));
 
     // Seconds: ones digit
     text = place_glyph(text, WHITE, 570, 110,
-                            GLYPH_DIGIT_0 + int'(seconds % 10));
+                            GLYPH_DIGIT_0 + 14'(seconds % 10));
     
     //HEALTH STATS
     text = place_glyph(text, LIGHT_GREEN,510, 350,
-                            GLYPH_DIGIT_0 + int'(health / 100));
+                            GLYPH_DIGIT_0 + 14'(health / 100));
     text = place_glyph(text, LIGHT_GREEN,530, 350,
-                            GLYPH_DIGIT_0 + int'((health / 10) % 10));
+                            GLYPH_DIGIT_0 + 14'((health / 10) % 10));
     text = place_glyph(text, LIGHT_GREEN,550, 350,
-                            GLYPH_DIGIT_0 + int'(health % 10));
+                            GLYPH_DIGIT_0 + 14'(health % 10));
     return text;
 endfunction
 
@@ -383,11 +383,11 @@ function automatic glyph_pixel_t gameover_text();
 
 
     text = place_glyph(text, BLACK,180,160, GLYPH_DIGIT_0 + 1);
-    text = place_glyph(text, BLACK,200,160, int'(savedata.scores[0].player_name[0]));
-    text = place_glyph(text, BLACK,220,160, int'(savedata.scores[0].player_name[1]));
-    text = place_glyph(text, BLACK,240,160, int'(savedata.scores[0].player_name[2]));
-    text = place_glyph(text, BLACK,260,160, int'(savedata.scores[0].player_name[3]));
-    text = place_glyph(text, BLACK,260,160, int'(savedata.scores[0].player_name[4]));
+    text = place_glyph(text, BLACK,200,160, 14'(savedata.scores[0].player_name[0]));
+    text = place_glyph(text, BLACK,220,160, 14'(savedata.scores[0].player_name[1]));
+    text = place_glyph(text, BLACK,240,160, 14'(savedata.scores[0].player_name[2]));
+    text = place_glyph(text, BLACK,260,160, 14'(savedata.scores[0].player_name[3]));
+    text = place_glyph(text, BLACK,260,160, 14'(savedata.scores[0].player_name[4]));
     return text;
 endfunction
 
