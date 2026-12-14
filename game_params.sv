@@ -2,13 +2,13 @@ package game_params;
 
     // Positions
     localparam SCREEN_W = 640;
-    localparam MAX_X = 640;
+    localparam MAX_X = 440;
     localparam MIN_X = 0;
     localparam MAX_Y = 16120;
     localparam FINISH_Y = 16000;
     localparam MIN_Y = 0;
     localparam SCREEN_H = 480;
-    localparam logic [9:0] CAR_Y = 300;
+    localparam logic [9:0] CAR_Y = 200;
     localparam TRACK_LEN = 16000;
     localparam TOP_Y_DISTANCE_TO_CURR_Y = 440;
 
@@ -40,11 +40,11 @@ package game_params;
     localparam logic [5:0] POTHOLE_H0 = 12;
     localparam logic [5:0] POTHOLE_H1 = 16;
     localparam logic [5:0] POTHOLE_H2 = 20;   // already there
-    localparam CAR_W = 5;
-    localparam CAR_H = 5;
+    localparam CAR_W = 80;
+    localparam CAR_H = 160;
     localparam MAX_POTHOLES = 2;
     localparam MIN_Y_DISTANCE_TO_POTHOLES = 40;
-    localparam BOTTOM_Y_DISTANCE_TO_CURR_Y = -80;
+    localparam BOTTOM_Y_DISTANCE_TO_CURR_Y = -140;
 
     // Keyboard params.
     localparam ENTER_LOCATION = 27;

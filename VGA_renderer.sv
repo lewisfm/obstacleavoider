@@ -263,8 +263,8 @@ function automatic color_t playing_background();
     if (pixel.x > 440)
         return BLACK;
 
-    // Yellow lines
-    relative_y = (int'(pixel.y) + int'(car_pos.y)) % 40;
+    // Yellow lines, - to make the dashes go down, % 32 as a multiple of 2.
+    relative_y = (int'(pixel.y) - int'(car_pos.y)) % 32;
 
     if (
         pixel.x >= 238 &&
@@ -300,9 +300,9 @@ function automatic color_t playing_potholes(input color_t prev_color);
         if (
             potholes[i].active &&
             pixel.x >= potholes[i].x &&
-            pixel.x < potholes[i].x + ((potholes[i].size == 0) ? POTHOLE_H0 : (potholes[i].size == 1) ? POTHOLE_H1 : POTHOLE_H2) &&
+            pixel.x < potholes[i].x + ((potholes[i].size == 0) ? POTHOLE_W0 : (potholes[i].size == 1) ? POTHOLE_W1 : POTHOLE_W2) &&
             pixel.y >= potholes[i].y &&
-            pixel.y < potholes[i].y + ((potholes[i].size == 0) ? POTHOLE_W0 : (potholes[i].size == 1) ? POTHOLE_W1 : POTHOLE_W2)
+            pixel.y < potholes[i].y + ((potholes[i].size == 0) ? POTHOLE_H0 : (potholes[i].size == 1) ? POTHOLE_H1 : POTHOLE_H2)
         ) begin
             return BROWN;
         end

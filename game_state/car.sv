@@ -31,7 +31,7 @@ module car (
 
     always_ff @(posedge clk) begin
         if (rst | new_game) begin
-            car_x <= 10'd320;
+            car_x <= MAX_X / 2;
         end
         else if (frame_tick) begin
             if (next_x < MIN_X) begin

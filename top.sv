@@ -70,6 +70,9 @@ module top (
     logic [2:0] cursor_col;
     logic [1:0] cursor_row;
 
+    // World y coordinate
+    logic [13:0] curr_y;
+
     savedata::name_t name;
     savedata::savedata_t save_data;
 
@@ -109,7 +112,7 @@ SB_PLL40_CORE #(
         .health (health),
         .minutes    (minutes),
         .seconds    (seconds),
-        .car_pos    ({car_x, game_params::CAR_Y}),
+        .car_pos    ({car_x, curr_y[9:0]}),
         .potholes   (potholes),
         .savedata   (save_data),
         .pixel      ({COLcounter, ROWcounter}),
@@ -142,7 +145,8 @@ SB_PLL40_CORE #(
         .cursor_row(cursor_row),
         .current_save_data(save_data),
         .name(name),
-        .enter(enter)
+        .enter(enter),
+        .curr_y(curr_y)
     );
 
     controls u_controls(.latch(ctrl_latch), .clk(clock), .data(ctrl_data),

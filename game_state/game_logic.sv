@@ -23,11 +23,11 @@ module game_logic (
     output logic [2:0] cursor_col,
     output savedata::name_t name,
     output logic enter,
-    output savedata::savedata_t current_save_data
+    output savedata::savedata_t current_save_data,
+    output logic [13:0] curr_y
 );
 
     logic [6:0] dmg;
-    logic [13:0] curr_y;
     logic new_game, is_hit, curr_input, finished, dead, pressed, game_tick;
     assign curr_input = leftInput | rightInput | upInput | downInput | turbo;
     // Signal to start keyboard.
