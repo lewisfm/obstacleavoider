@@ -101,15 +101,15 @@ Importing module $__ABC9_BARRIER from JSON tree.
 
         +----------Local Count, excluding submodules.
         | 
-     2311 wires
-     5910 wire bits
-     2311 public wires
-     5910 public wire bits
+     1672 wires
+     4296 wire bits
+     1672 public wires
+     4296 public wire bits
        10 ports
       342 port bits
-     3263 cells
-      833   SB_CARRY
-     2430   SB_LUT4
+     2361 cells
+      599   SB_CARRY
+     1762   SB_LUT4
 
 === car$top.u_game_logic.u_car ===
 
@@ -238,19 +238,19 @@ Importing module $__ABC9_BARRIER from JSON tree.
 
         +----------Local Count, excluding submodules.
         | 
-       83 wires
+       82 wires
       178 wire bits
-       83 public wires
+       82 public wires
       178 public wire bits
        12 ports
        28 port bits
-      115 cells
+      114 cells
         6   SB_CARRY
         2   SB_DFF
         9   SB_DFFE
        17   SB_DFFESR
         7   SB_DFFSR
-       74   SB_LUT4
+       73   SB_LUT4
 
 === is_hit$top.u_game_logic.u_is_hit ===
 
@@ -485,8 +485,8 @@ Importing module $__ABC9_BARRIER from JSON tree.
 
         +----------Count including submodules.
         | 
-     6811 top
-     3263 VGA_render$top.renderer
+     5908 top
+     2361 VGA_render$top.renderer
       114 controls$top.u_controls
         3 game_logic$top.u_game_logic
        49   car$top.u_game_logic.u_car
@@ -500,7 +500,7 @@ Importing module $__ABC9_BARRIER from JSON tree.
       170   keyboard$top.u_game_logic.u_keyboard
       877   leaderboard$top.u_game_logic.u_leaderboard
       752     save_load$top.u_game_logic.u_leaderboard.u_save_load
-      115       i2c_controller$top.u_game_logic.u_leaderboard.u_save_load.i2cc
+      114       i2c_controller$top.u_game_logic.u_leaderboard.u_save_load.i2cc
        43   map$top.u_game_logic.u_map
       496   potholes$top.u_game_logic.u_potholes
        53     rng$top.u_game_logic.u_potholes.u_rng
@@ -511,17 +511,17 @@ Importing module $__ABC9_BARRIER from JSON tree.
 
         +----------Count including submodules.
         | 
-     4871 wires
-    13301 wire bits
-     4871 public wires
-    13301 public wire bits
+     4231 wires
+    11687 wire bits
+     4231 public wires
+    11687 public wire bits
       217 ports
      2117 port bits
         - memories
         - memory bits
         - processes
-     6811 cells
-     1393   SB_CARRY
+     5908 cells
+     1159   SB_CARRY
        63   SB_DFF
       227   SB_DFFE
       487   SB_DFFESR
@@ -529,7 +529,7 @@ Importing module $__ABC9_BARRIER from JSON tree.
       146   SB_DFFSR
         1   SB_DFFSS
         2   SB_IO
-     4475   SB_LUT4
+     3806   SB_LUT4
         1   SB_PLL40_CORE
         4 submodules
         1   VGA_render$top.renderer
@@ -537,6 +537,6 @@ Importing module $__ABC9_BARRIER from JSON tree.
         1   game_logic$top.u_game_logic
         1   vga$top.vga_sync
 
-End of script. Logfile hash: f4a4af5b22
+End of script. Logfile hash: f9033ade5b
 Yosys 0.71+77 (git sha1 11d972c20, Release, GNU /usr/bin/x86_64-w64-mingw32-g++ 15.2.1)
 Time spent: 50% 2x read_json (0 sec), 50% 1x stat (0 sec)

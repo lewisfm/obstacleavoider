@@ -378,7 +378,7 @@ function automatic glyph_pixel_t leaderboard_text();
         end
     end
     in_column = 0; column = 0; column_x = 0;
-    for (int j = 0; j < 5; j++) begin
+    for (int j = 0; j < 11; j++) begin
         if (pixel.x >= 200 + j*20 && pixel.x < 220 + j*20) begin
             in_column = 1; column = j; column_x = 200 + j*20;
         end
@@ -392,11 +392,12 @@ function automatic glyph_pixel_t leaderboard_text();
         3: glyphs = savedata.scores[row].player_name[column-1];
         4: glyphs = savedata.scores[row].player_name[column-1];
         5: glyphs = savedata.scores[row].player_name[column-1];
-        7: glyphs = GLYPH_DIGIT_0 + score / 100;
-        8: glyphs = GLYPH_DIGIT_0 + (score / 10) % 10;
+        6: glyphs = savedata.scores[row].player_name[column-1];
+        8: glyphs = GLYPH_DIGIT_0 + score / 100;
+        9: glyphs = GLYPH_DIGIT_0 + (score / 10) % 10;
         default: glyphs = GLYPH_DIGIT_0 + score & 10;
     endcase
-    if (in_row && in_column && column != 6)
+    if (in_row && in_column && column != 7)
         text = place_glyph(text, YELLOW, column_x, row_y, glyphs);
     return text;
 endfunction
@@ -435,7 +436,7 @@ function automatic glyph_pixel_t gameover_text();
         end
     end
     in_column = 0; column = 0; column_x = 0;
-    for (int j = 0; j < 5; j++) begin
+    for (int j = 0; j < 11; j++) begin
         if (pixel.x >= 200 + j*20 && pixel.x < 220 + j*20) begin
             in_column = 1; column = j; column_x = 200 + j*20;
         end
@@ -449,11 +450,12 @@ function automatic glyph_pixel_t gameover_text();
         3: glyphs = savedata.scores[row].player_name[column-1];
         4: glyphs = savedata.scores[row].player_name[column-1];
         5: glyphs = savedata.scores[row].player_name[column-1];
-        7: glyphs = GLYPH_DIGIT_0 + score / 100;
-        8: glyphs = GLYPH_DIGIT_0 + (score / 10) % 10;
+        6: glyphs = savedata.scores[row].player_name[column-1];
+        8: glyphs = GLYPH_DIGIT_0 + score / 100;
+        9: glyphs = GLYPH_DIGIT_0 + (score / 10) % 10;
         default: glyphs = GLYPH_DIGIT_0 + score & 10;
     endcase
-    if (in_row && in_column && column != 6)
+    if (in_row && in_column && column != 7)
         text = place_glyph(text, BLACK, column_x, row_y, glyphs);
     return text;
 endfunction

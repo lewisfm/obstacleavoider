@@ -7,6 +7,3 @@ top.sv:89: Warning: input port 'SDI' has no connection [-Wunconnected-input-port
 top.sv:89: Warning: input port 'SCLK' has no connection [-Wunconnected-input-port]
 top.sv:89: Warning: output port 'PLLOUTGLOBAL' has no connection [-Wunconnected-output-port]
 top.sv:89: Warning: output port 'SDO' has no connection [-Wunconnected-output-port]
-ERROR: Failed to expand region (0, 0) |_> (25, 31) of 5794 ICESTORM_LCs
-0 warnings, 1 error
-make: *** [Makefile:46: _build/default/hardware.asc] Error 125
