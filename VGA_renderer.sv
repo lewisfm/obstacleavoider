@@ -171,7 +171,7 @@ function automatic color_t place_sprite(
     place_sprite = prev_color;
 
     if (
-        pixel.x >= position.x &&
+        int'(pixel.x) >= int'(position.x) &&
         int'(pixel.x) < int'(position.x) + width &&
         int'(pixel.y) >= int'(position.y) &&
         int'(pixel.y) < int'(position.y) + height
