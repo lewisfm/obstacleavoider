@@ -34,12 +34,12 @@ package game_params;
     localparam TURBO_Y_ACCEL = 6;
 
     // Need real settings.
-    localparam logic [5:0] POTHOLE_W0 = 16;
-    localparam logic [5:0] POTHOLE_W1 = 24;
-    localparam logic [5:0] POTHOLE_W2 = 32;
-    localparam logic [5:0] POTHOLE_H0 = 12;
-    localparam logic [5:0] POTHOLE_H1 = 16;
-    localparam logic [5:0] POTHOLE_H2 = 20;   // already there
+    localparam logic [5:0] POTHOLE_W0 = 45;
+    localparam logic [5:0] POTHOLE_W1 = 45;
+    localparam logic [5:0] POTHOLE_W2 = 45;
+    localparam logic [5:0] POTHOLE_H0 = 40;
+    localparam logic [5:0] POTHOLE_H1 = 40;
+    localparam logic [5:0] POTHOLE_H2 = 40;   // already there
     localparam CAR_W = 61;
     localparam CAR_H = 103;
     localparam MAX_POTHOLES = 2;
