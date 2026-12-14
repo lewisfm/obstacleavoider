@@ -122,7 +122,9 @@ end
 // port whose address depends on its own output, a combinational loop.
 typedef struct packed {
     logic hit;
-    logic [$clog2(GLYPHS * GLYPH_PIXELS)-1:0] addr;
+    logic [5:0] glyph;
+    logic [4:0] dx;
+    logic [4:0] dy;
     color_t color;
 } glyph_pixel_t;
 
@@ -143,7 +145,9 @@ function automatic glyph_pixel_t place_glyph(
         pixel.y >= y & pixel.y < y + GLYPH_SIZE
     ) begin
         place_glyph.hit = 1;
-        place_glyph.addr = glyph * GLYPH_PIXELS + (pixel.y - y) * GLYPH_SIZE + (pixel.x - x);
+        place_glyph.glyph = glyph;
+        place_glyph.dx = pixel.x - x;
+        place_glyph.dy = pixel.y -y;
         place_glyph.color = color;
     end
     else
@@ -490,7 +494,7 @@ always_comb begin
 
     if (!video)
         rgb = BLACK;
-    else if (text.hit && glyphs[text.addr])
+    else if (text.hit && glyphs[text.glyph * GLYPH_PIXELS + text.dy * GLYPH_SIZE +text.dx])
         rgb = text.color;
     else
         rgb = scene;
