@@ -15,8 +15,12 @@ typedef logic [5:0] color_t;
 module VGA_render #(
     parameter POTHOLES
 ) (
-    input logic clock_input, 
+    input logic clk,
     input logic video,
+    input logic hsync_in,
+    input logic vsync_in,
+    output logic hsync = '1,
+    output logic vsync = '1,
     input logic [3:0] minutes,
     input logic [5:0] seconds,
     input logic [6:0] health,
@@ -52,62 +56,65 @@ localparam int NUM_SPRITES = 2;
 localparam int MAX_SPRITE_BYTES = 4377;
 localparam int MAX_PALETTE_COLORS = 22;
 localparam int CAR_SPRITE = 0;
-localparam int CAR_WIDTH = 61;
-localparam int CAR_HEIGHT = 103;
 localparam int POTHOLE_SPRITE = 1;
 
-// 20x20 1-bit glyphs, stored back to back in one array: colon, A-Z, then 0-9.
-// yosys-slang can't copy between memories in an initial block, so each file is
-// loaded directly into its slot with $readmemb's address range.
-localparam int GLYPH_SIZE = 20;
-localparam int GLYPH_PIXELS = GLYPH_SIZE * GLYPH_SIZE;
-localparam int GLYPH_COLON = 0;
-localparam int GLYPH_DIGIT_0 = 27;
-localparam int GLYPHS = GLYPH_DIGIT_0 + 10;
+localparam logic [31:0] GLYPH_SIZE = 20;
+localparam logic [31:0] GLYPH_PIXELS = GLYPH_SIZE * GLYPH_SIZE;
 
-logic glyphs [0:GLYPHS*GLYPH_PIXELS-1];
+// Note: Directly reading this from combinational logic would make it not synthesize to ROM.
+localparam logic [31:0] GLYPHS = 37;
+logic glyph_data [0:GLYPHS*GLYPH_PIXELS-1];
+
+
+function automatic logic[5:0] glyph(logic [7:0] character);
+    if (character == ":") return 0;
+    else if (character >= "a" && character <= "z") return 6'(character - "a" + 1);
+    else if (character >= "A" && character <= "Z") return 6'(character - "A" + 1);
+    else if (character >= "0" && character <= "9") return 6'(character - "0" + 27);
+    else return 0;
+endfunction
 
 `define load_glyph(filename, index) \
-    $readmemb(filename, glyphs, (index) * GLYPH_PIXELS, (index) * GLYPH_PIXELS + GLYPH_PIXELS - 1)
+    $readmemb(filename, glyph_data, (index) * GLYPH_PIXELS, (index) * GLYPH_PIXELS + GLYPH_PIXELS - 1)
 
 initial begin
-    `load_glyph("sprites/Numbers/colon.mem", GLYPH_COLON);
-    `load_glyph("sprites/letters/A.mem", 1);
-    `load_glyph("sprites/letters/B.mem", 2);
-    `load_glyph("sprites/letters/C.mem", 3);
-    `load_glyph("sprites/letters/D.mem", 4);
-    `load_glyph("sprites/letters/E.mem", 5);
-    `load_glyph("sprites/letters/F.mem", 6);
-    `load_glyph("sprites/letters/G.mem", 7);
-    `load_glyph("sprites/letters/H.mem", 8);
-    `load_glyph("sprites/letters/I.mem", 9);
-    `load_glyph("sprites/letters/J.mem", 10);
-    `load_glyph("sprites/letters/K.mem", 11);
-    `load_glyph("sprites/letters/L.mem", 12);
-    `load_glyph("sprites/letters/M.mem", 13);
-    `load_glyph("sprites/letters/N.mem", 14);
-    `load_glyph("sprites/letters/O.mem", 15);
-    `load_glyph("sprites/letters/P.mem", 16);
-    `load_glyph("sprites/letters/Q.mem", 17);
-    `load_glyph("sprites/letters/R.mem", 18);
-    `load_glyph("sprites/letters/S.mem", 19);
-    `load_glyph("sprites/letters/T.mem", 20);
-    `load_glyph("sprites/letters/U.mem", 21);
-    `load_glyph("sprites/letters/V.mem", 22);
-    `load_glyph("sprites/letters/W.mem", 23);
-    `load_glyph("sprites/letters/X.mem", 24);
-    `load_glyph("sprites/letters/Y.mem", 25);
-    `load_glyph("sprites/letters/Z.mem", 26);
-    `load_glyph("sprites/Numbers/0.mem", GLYPH_DIGIT_0 + 0);
-    `load_glyph("sprites/Numbers/1.mem", GLYPH_DIGIT_0 + 1);
-    `load_glyph("sprites/Numbers/2.mem", GLYPH_DIGIT_0 + 2);
-    `load_glyph("sprites/Numbers/3.mem", GLYPH_DIGIT_0 + 3);
-    `load_glyph("sprites/Numbers/4.mem", GLYPH_DIGIT_0 + 4);
-    `load_glyph("sprites/Numbers/5.mem", GLYPH_DIGIT_0 + 5);
-    `load_glyph("sprites/Numbers/6.mem", GLYPH_DIGIT_0 + 6);
-    `load_glyph("sprites/Numbers/7.mem", GLYPH_DIGIT_0 + 7);
-    `load_glyph("sprites/Numbers/8.mem", GLYPH_DIGIT_0 + 8);
-    `load_glyph("sprites/Numbers/9.mem", GLYPH_DIGIT_0 + 9);
+    `load_glyph("sprites/Numbers/colon.mem", glyph(":"));
+    `load_glyph("sprites/letters/A.mem", glyph("A"));
+    `load_glyph("sprites/letters/B.mem", glyph("B"));
+    `load_glyph("sprites/letters/C.mem", glyph("C"));
+    `load_glyph("sprites/letters/D.mem", glyph("D"));
+    `load_glyph("sprites/letters/E.mem", glyph("E"));
+    `load_glyph("sprites/letters/F.mem", glyph("F"));
+    `load_glyph("sprites/letters/G.mem", glyph("G"));
+    `load_glyph("sprites/letters/H.mem", glyph("H"));
+    `load_glyph("sprites/letters/I.mem", glyph("I"));
+    `load_glyph("sprites/letters/J.mem", glyph("J"));
+    `load_glyph("sprites/letters/K.mem", glyph("K"));
+    `load_glyph("sprites/letters/L.mem", glyph("L"));
+    `load_glyph("sprites/letters/M.mem", glyph("M"));
+    `load_glyph("sprites/letters/N.mem", glyph("N"));
+    `load_glyph("sprites/letters/O.mem", glyph("O"));
+    `load_glyph("sprites/letters/P.mem", glyph("P"));
+    `load_glyph("sprites/letters/Q.mem", glyph("Q"));
+    `load_glyph("sprites/letters/R.mem", glyph("R"));
+    `load_glyph("sprites/letters/S.mem", glyph("S"));
+    `load_glyph("sprites/letters/T.mem", glyph("T"));
+    `load_glyph("sprites/letters/U.mem", glyph("U"));
+    `load_glyph("sprites/letters/V.mem", glyph("V"));
+    `load_glyph("sprites/letters/W.mem", glyph("W"));
+    `load_glyph("sprites/letters/X.mem", glyph("X"));
+    `load_glyph("sprites/letters/Y.mem", glyph("Y"));
+    `load_glyph("sprites/letters/Z.mem", glyph("Z"));
+    `load_glyph("sprites/Numbers/0.mem", glyph("0"));
+    `load_glyph("sprites/Numbers/1.mem", glyph("1"));
+    `load_glyph("sprites/Numbers/2.mem", glyph("2"));
+    `load_glyph("sprites/Numbers/3.mem", glyph("3"));
+    `load_glyph("sprites/Numbers/4.mem", glyph("4"));
+    `load_glyph("sprites/Numbers/5.mem", glyph("5"));
+    `load_glyph("sprites/Numbers/6.mem", glyph("6"));
+    `load_glyph("sprites/Numbers/7.mem", glyph("7"));
+    `load_glyph("sprites/Numbers/8.mem", glyph("8"));
+    `load_glyph("sprites/Numbers/9.mem", glyph("9"));
 end
 
 
@@ -130,51 +137,52 @@ typedef struct packed {
 
 
 localparam sprite_info_t car_sprite_info = '{
-    width: 61, 
-    height: 103, 
-    sprite_start: 0, 
-    bits_per_pixel: 5, 
+    width: 61,
+    height: 103,
+    sprite_start: 0,
+    bits_per_pixel: 5,
     palette_start: 0
 };
 
 localparam sprite_info_t pothole_sprite_info = '{
-    width: 45, 
-    height: 40, 
-    sprite_start: 31415, 
-    bits_per_pixel: 2, 
+    width: 45,
+    height: 40,
+    sprite_start: 31415,
+    bits_per_pixel: 2,
     palette_start: 0
 };
 
 localparam sprite_info_t sprite_info [0:NUM_SPRITES-1] = '{
-    car_sprite_info, 
+    car_sprite_info,
     pothole_sprite_info
 };
 
 
 //==========Rendering Functions===========//
 
-// The glyph cell under the current pixel, if any. Text functions only select
-// the cell, and the main logic reads `glyphs` once with the result. Reading the
-// ROM in every call instead lets yosys's `share` pass merge the reads into one
-// port whose address depends on its own output, a combinational loop.
+// The glyph we are currently rendering, if any.
 typedef struct packed {
+    // Are we rendering anything?
     logic hit;
+    // The index of the glyph in "glyphs"
     logic [5:0] glyph;
+    // What pixel of that glyph are we rendering?
     logic [4:0] dx;
     logic [4:0] dy;
+    // What color is the glyph that we're rendering?
     color_t color;
 } glyph_pixel_t;
 
 localparam glyph_pixel_t NO_GLYPH = '0;
 
-// Select glyph `glyph` at (x, y) if the pixel is inside it. Glyph cells don't
-// overlap, so at most one call in a chain matches.
+// If we're under `glyph` which is placed at (x,y), then returns a `glyph_pixel_t` corresponding
+// to what pixel of the glyph we should be rendering. The color of the rendered glyph is `color`.
 function automatic glyph_pixel_t place_glyph(
     input glyph_pixel_t prev,
     input color_t color,
     input logic [9:0] x,
     input logic [9:0] y,
-    input int glyph
+    input logic [7:0] character
 );
 
     if (
@@ -182,7 +190,7 @@ function automatic glyph_pixel_t place_glyph(
         pixel.y >= y & pixel.y < y + GLYPH_SIZE
     ) begin
         place_glyph.hit = 1;
-        place_glyph.glyph = glyph;
+        place_glyph.glyph = glyph(character);
         place_glyph.dx = pixel.x - x;
         place_glyph.dy = pixel.y -y;
         place_glyph.color = color;
@@ -192,14 +200,11 @@ function automatic glyph_pixel_t place_glyph(
 
 endfunction
 
-
 // Place a sprite on the screen
 function automatic color_t place_sprite(
     input point position,
     input color_t prev_color,
-    input int sprite_index,
-    input int display_width,
-    input int display_height
+    input int sprite_index
 );
 
     int width = int'(sprite_info[sprite_index].width);
@@ -221,14 +226,13 @@ function automatic color_t place_sprite(
 
 if (
     int'(pixel.x) >= int'(position.x) &&
-    int'(pixel.x) < int'(position.x) + display_width &&
+    int'(pixel.x) < int'(position.x) + width &&
     int'(pixel.y) >= int'(position.y) &&
-    int'(pixel.y) < int'(position.y) + display_height
+    int'(pixel.y) < int'(position.y) + height
 ) begin
 
     sprite_x = int'(pixel.x) - int'(position.x);
-
-    sprite_y = (int'(pixel.y) - int'(position.y));
+    sprite_y = int'(pixel.y) - int'(position.y);
 
     pixel_index = sprite_y * width + sprite_x;
 
@@ -267,11 +271,11 @@ function automatic glyph_pixel_t menu_text();
 
     text = NO_GLYPH;
 
-    text = place_glyph(text, PINK, 270, 230, 19);
-    text = place_glyph(text, PINK, 290, 230, 20);
-    text = place_glyph(text, PINK, 310, 230, 1);
-    text = place_glyph(text, PINK, 330, 230, 18);
-    text = place_glyph(text, PINK, 350, 230, 20);
+    text = place_glyph(text, PINK, 270, 230, "S");
+    text = place_glyph(text, PINK, 290, 230, "T");
+    text = place_glyph(text, PINK, 310, 230, "A");
+    text = place_glyph(text, PINK, 330, 230, "R");
+    text = place_glyph(text, PINK, 350, 230, "T");
 
     return text;
 
@@ -296,9 +300,7 @@ function automatic color_t render_playing();
     color = place_sprite(
         car_screen_pos,
         color,
-        CAR_SPRITE,
-        CAR_WIDTH,
-        CAR_HEIGHT
+        CAR_SPRITE
     );
 
     return color;
@@ -339,21 +341,25 @@ endfunction
 
 
 function automatic color_t playing_potholes(input color_t prev_color);
-    import game_params::*;
-
-    logic found; 
+    logic found;
     point pos;
-    found = 0; 
+    found = 0;
     pos = '0;
     for (int i = 0; i < POTHOLES; i++) begin
-        if (potholes[i].active && pixel.x >= potholes[i].x && pixel.x < potholes[i].x + 45 &&
-            pixel.y >= potholes[i].y && pixel.y < potholes[i].y + 40) begin
-            found = 1; pos.x = potholes[i].x; pos.y = potholes[i].y;
+        if (
+            potholes[i].active &&
+            pixel.x >= potholes[i].x &&
+            pixel.x < potholes[i].x + pothole_sprite_info.width &&
+            pixel.y >= potholes[i].y &&
+            pixel.y < potholes[i].y + pothole_sprite_info.height
+        ) begin
+            found = 1;
+            pos.x = potholes[i].x;
+            pos.y = potholes[i].y;
         end
     end
-    if (found) begin
-        return place_sprite(pos, prev_color, POTHOLE_SPRITE, 45, 40);
-    end
+    if (found)
+        return place_sprite(pos, prev_color, POTHOLE_SPRITE);
     return prev_color;
 
 endfunction
@@ -364,46 +370,46 @@ function automatic glyph_pixel_t playing_stats();
 
     text = NO_GLYPH;
 
-    text = place_glyph(text, BLACK, 490, 90, 20);
-    text = place_glyph(text, BLACK, 505, 90, 9);
-    text = place_glyph(text, BLACK, 515, 90, 13);
-    text = place_glyph(text, BLACK, 530, 90, 5);
-    text = place_glyph(text, BLACK, 545, 90, GLYPH_COLON);
+    text = place_glyph(text, BLACK, 490, 90, "T");
+    text = place_glyph(text, BLACK, 505, 90, "I");
+    text = place_glyph(text, BLACK, 515, 90, "M");
+    text = place_glyph(text, BLACK, 530, 90, "E");
+    text = place_glyph(text, BLACK, 545, 90, ":");
 
     // Minutes: tens digit
     text = place_glyph(text, BLACK, 490, 110,
-                            27 + minutes / 10);
+                            "0" + minutes / 10);
 
     // Minutes: ones digit
     text = place_glyph(text, BLACK, 510, 110,
-                            27 + minutes % 10);
+                            "0" + minutes % 10);
 
     // Colon
     text = place_glyph(text, BLACK, 530, 110,
-                            GLYPH_COLON);
+                            ":");
 
     // Seconds: tens digit
     text = place_glyph(text, BLACK, 550, 110,
-                            GLYPH_DIGIT_0 + seconds / 10);
+                            "0" + seconds / 10);
 
     // Seconds: ones digit
     text = place_glyph(text, BLACK, 570, 110,
-                            GLYPH_DIGIT_0 + seconds % 10);
-    
+                            "0" + seconds % 10);
+
     //HEALTH STATS
-    text = place_glyph(text, RED, 480, 320, 8);
-    text = place_glyph(text, RED, 495, 320, 5);
-    text = place_glyph(text, RED, 510, 320, 1);
-    text = place_glyph(text, RED, 525, 320, 12);
-    text = place_glyph(text, RED, 540, 320, 20);
-    text = place_glyph(text, RED, 555, 320, 8);
-    text = place_glyph(text, RED, 570, 320, GLYPH_COLON);
+    text = place_glyph(text, RED, 480, 320, "H");
+    text = place_glyph(text, RED, 495, 320, "E");
+    text = place_glyph(text, RED, 510, 320, "A");
+    text = place_glyph(text, RED, 525, 320, "L");
+    text = place_glyph(text, RED, 540, 320, "T");
+    text = place_glyph(text, RED, 555, 320, "H");
+    text = place_glyph(text, RED, 570, 320, ":");
     text = place_glyph(text, RED,510, 350,
-                            GLYPH_DIGIT_0 + health / 100);
+                            "0" + health / 100);
     text = place_glyph(text, RED,530, 350,
-                            GLYPH_DIGIT_0 + (health / 10) % 10);
+                            "0" + (health / 10) % 10);
     text = place_glyph(text, RED,550, 350,
-                            GLYPH_DIGIT_0+ health % 10);
+                            "0" + health % 10);
     return text;
 endfunction
 
@@ -411,15 +417,15 @@ endfunction
 function automatic glyph_pixel_t ranks(
     input glyph_pixel_t prev,
     input color_t color
-);    
+);
     glyph_pixel_t text;
     logic in_row, in_column;
     logic [2:0] row;
     logic [3:0] column;
     logic [9:0] row_y, column_x;
     logic [$bits(save_data.scores[0].score_time)-1:0] score;
-    int glyph;
-    
+    logic[7:0] glyph_idx;
+
     text = prev;
 
     in_row = 0; row = 0; row_y = 0;
@@ -437,23 +443,20 @@ function automatic glyph_pixel_t ranks(
 
     score = save_data.scores[row].score_time;
 
-    case (column)
-        0: glyph = GLYPH_DIGIT_0 + 1 + row;
-        1: glyph = save_data.scores[row].player_name[column-1];
-        2: glyph = save_data.scores[row].player_name[column-1];
-        3: glyph = save_data.scores[row].player_name[column-1];
-        4: glyph = save_data.scores[row].player_name[column-1];
-        5: glyph = save_data.scores[row].player_name[column-1];
-        6: glyph = save_data.scores[row].player_name[column-1];
-        8: glyph = GLYPH_DIGIT_0 + score / 100;
-        9: glyph = GLYPH_DIGIT_0 + (score / 10) % 10;
-        default: glyph = GLYPH_DIGIT_0 + score % 10;
+    case (column) inside
+        0: glyph_idx = "1" + 8'(row);
+        // char5_t: 0 is space, 1-26 is A-Z.
+        // TODO: Don't show spaces as colons.
+        [1:6]: glyph_idx = "A" - 1 + 8'(save_data.scores[row].player_name[column-1]);
+        8: glyph_idx = "0" + 8'(score / 100);
+        9: glyph_idx = "0" + 8'((score / 10) % 10);
+        default: glyph_idx = "0" + 8'(score % 10);
     endcase
     if (in_row && in_column && column != 7)
-        text = place_glyph(text, color, column_x, row_y, glyph);
+        text = place_glyph(text, color, column_x, row_y, glyph_idx);
     return text;
 endfunction
-    
+
 
 //===========Leaderboard===========//
 
@@ -470,17 +473,17 @@ function automatic glyph_pixel_t leaderboard_text();
     glyph_pixel_t text;
     text = NO_GLYPH;
     // leaderboard word
-    text = place_glyph(text, WHITE,210,100,12);
-    text = place_glyph(text, WHITE,230,100,5);
-    text = place_glyph(text, WHITE,250,100,1);
-    text = place_glyph(text, WHITE,270,100,4);
-    text = place_glyph(text, WHITE,290,100,5);
-    text = place_glyph(text, WHITE,310,100,18);
-    text = place_glyph(text, WHITE,330,100,2);
-    text = place_glyph(text, WHITE,350,100,15);
-    text = place_glyph(text, WHITE,370,100,1);
-    text = place_glyph(text, WHITE,390,100,18);
-    text = place_glyph(text, WHITE,410,100,4);
+    text = place_glyph(text, WHITE,210,100,"L");
+    text = place_glyph(text, WHITE,230,100,"E");
+    text = place_glyph(text, WHITE,250,100,"A");
+    text = place_glyph(text, WHITE,270,100,"D");
+    text = place_glyph(text, WHITE,290,100,"E");
+    text = place_glyph(text, WHITE,310,100,"R");
+    text = place_glyph(text, WHITE,330,100,"B");
+    text = place_glyph(text, WHITE,350,100,"O");
+    text = place_glyph(text, WHITE,370,100,"A");
+    text = place_glyph(text, WHITE,390,100,"R");
+    text = place_glyph(text, WHITE,410,100,"D");
     return text;
 endfunction
 //===========Gameover===========//
@@ -498,15 +501,15 @@ function automatic glyph_pixel_t gameover_text();
     text = NO_GLYPH;
 
     // game over
-    text = place_glyph(text, WHITE, 230,100 , 7);
-    text = place_glyph(text, WHITE, 270, 100, 13);
-    text = place_glyph(text, WHITE, 290, 100, 5);
-    text = place_glyph(text, WHITE, 250, 100, 1);
+    text = place_glyph(text, WHITE, 230,100 , "G");
+    text = place_glyph(text, WHITE, 250, 100, "A");
+    text = place_glyph(text, WHITE, 270, 100, "M");
+    text = place_glyph(text, WHITE, 290, 100, "E");
     // 20 pixel space inbetween words
-    text = place_glyph(text, WHITE, 330, 100, 15);
-    text = place_glyph(text, WHITE, 350, 100, 22);
-    text = place_glyph(text, WHITE, 370, 100, 5);
-    text = place_glyph(text, WHITE, 390, 100, 18);
+    text = place_glyph(text, WHITE, 330, 100, "O");
+    text = place_glyph(text, WHITE, 350, 100, "V");
+    text = place_glyph(text, WHITE, 370, 100, "E");
+    text = place_glyph(text, WHITE, 390, 100, "R");
 
     return text;
 endfunction
@@ -514,10 +517,11 @@ endfunction
 
 //===========Main Logic===========//
 
-always_comb begin
-    color_t scene;
-    glyph_pixel_t text;
+color_t scene;
+glyph_pixel_t text;
 
+// Figure out scene color and which character that we're rendering, if any.
+always_comb begin
     text = NO_GLYPH;
 
     case (state)
@@ -544,14 +548,37 @@ always_comb begin
         default:
             scene = BLACK;
     endcase
+
     if (state == game_params::win_game || state == game_params::lose_game)
         text = ranks(text, state == game_params ::lose_game ? ORANGE : YELLOW);
-    if (!video)
+end
+
+// Sequential renderer - pulls glyph data from ROM if needed.
+glyph_pixel_t rendered_text;
+color_t rendered_scene;
+logic in_text_mask;
+logic rendered_video;
+always_ff @(posedge clk) begin
+    rendered_text <= text;
+    rendered_scene <= scene;
+    rendered_video <= video;
+    in_text_mask <= glyph_data[GLYPH_PIXELS * text.glyph + text.dy * GLYPH_SIZE + text.dx];
+    // These are delayed by a cycle to match the pixel we're actually showing.
+    // (The renderer outputs pixels one cycle late, so we have to tell the display about it one
+    // cycle late.)
+    hsync <= hsync_in;
+    vsync <= vsync_in;
+end
+
+// Final video output - use glyph data and rendered pixel to decide what to show.
+always_comb begin
+    if (!rendered_video)
         rgb = BLACK;
-    else if (text.hit && glyphs[text.glyph * GLYPH_PIXELS + text.dy * GLYPH_SIZE +text.dx])
-        rgb = text.color;
+    // To show text color - must be inside text bounding box & inside the actual text shape too.
+    else if (rendered_text.hit && in_text_mask)
+        rgb = rendered_text.color;
     else
-        rgb = scene;
+        rgb = rendered_scene;
 end
 
 endmodule

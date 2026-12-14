@@ -2,7 +2,7 @@
 # apio doesn't pick them up.
 BROKEN := game_state/game_state_tb.sv
 BUILD := _build/default
-SOURCES := $(shell find . -name '*.sv' -o -name '*.svh')
+SOURCES := $(wildcard *.sv *.svh */*.sv */*.svh)
 TOP := top
 # These are iCE40 builtin modules that slang shouldn't try to handle itself.
 SLANG_FLAGS := --blackboxed-module=SB_PLL40_CORE --blackboxed-module=SB_IO
@@ -43,7 +43,7 @@ $(BUILD)/hardware.bin: $(BUILD)/hardware.asc
 
 # Place & route
 $(BUILD)/hardware.asc: $(BUILD)/hardware.json constraints.pcf
-	@apio raw -- nextpnr-ice40 -q --up5k --package sg48 --pcf constraints.pcf \
+	@apio raw -- nextpnr-ice40 --up5k --package sg48 --pcf constraints.pcf \
 		--json $(BUILD)/hardware.json --asc $(BUILD)/hardware.asc
 
 # Synthesize

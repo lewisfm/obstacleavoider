@@ -94,28 +94,33 @@ SB_PLL40_CORE #(
 		.PLLOUTCORE(vga_clk)
 		);
 
+    logic renderer_hsync, renderer_vsync;
     vga vga_sync (
         .clk       (vga_clk),
         // .reset     (reset),
-        .hsync     (hsync),
-        .vsync     (vsync),
-        .col(COLcounter),
-        .row(ROWcounter),
-        .video_on     (video_enable),
+        .hsync     (renderer_hsync),
+        .vsync     (renderer_vsync),
+        .col       (COLcounter),
+        .row       (ROWcounter),
+        .video_on  (video_enable),
         .frame_tick(frame_tick)
     );
 
     VGA_render #(
         .POTHOLES(MAX_POTHOLES)
     ) renderer (
+        .clk        (vga_clk),
         .video      (video_enable),
-        .clock_input(vga_clk),
-        .health (health),
+        .hsync_in   (renderer_hsync),
+        .vsync_in   (renderer_vsync),
+        .hsync      (hsync),
+        .vsync      (vsync),
+        .health     (health),
         .minutes    (minutes),
         .seconds    (seconds),
         .car_pos    ({car_x, curr_y[9:0]}),
         .potholes   (potholes),
-        .save_data   (save_data),
+        .save_data  (save_data),
         .pixel      ({COLcounter, ROWcounter}),
         .state      (game_state),
         .rgb        (rgb)
