@@ -1,0 +1,4 @@
+find: paths must precede expression: `VGA_renderer.sv'
+find: possible unquoted pattern after predicate `-name'?
+usage: make sim TB=path/to/module_tb.sv
+make: *** [Makefile:20: sim] Error 1
