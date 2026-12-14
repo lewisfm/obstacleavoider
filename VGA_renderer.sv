@@ -339,7 +339,7 @@ function automatic glyph_pixel_t playing_stats();
     text = place_glyph(text, LIGHT_GREEN,510, 350,
                             health / 100);
     text = place_glyph(text, LIGHT_GREEN,530, 350,
-                            health / 10);
+                            (health / 10) % 10);
     text = place_glyph(text, LIGHT_GREEN,550, 350,
                             health % 10);
     return text;
