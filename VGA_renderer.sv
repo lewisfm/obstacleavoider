@@ -267,7 +267,11 @@ function automatic color_t playing_background();
 
     // Grass
     if (pixel.x < 100 || pixel.x > 380) begin
-       return LIGHT_GREEN;
+
+        if ((pixel.y / 4) % 2 == 1)
+            return DARK_GREEN;
+        else 
+            return LIGHT_GREEN;
     end
     // Road
     return GRAY;
@@ -377,12 +381,19 @@ function automatic glyph_pixel_t gameover_text();
     text = place_glyph(text, BLACK, 370, 100, 5);
     text = place_glyph(text, BLACK, 390, 100, 18);
 
-
-    text = place_glyph(text, BLACK,180,160, GLYPH_DIGIT_0 + 1);
-    text = place_glyph(text, BLACK,200,160, int'(savedata.scores[0].player_name[0]));
-    text = place_glyph(text, BLACK,220,160, int'(savedata.scores[0].player_name[1]));
-    text = place_glyph(text, BLACK,240,160, int'(savedata.scores[0].player_name[2]));
-    text = place_glyph(text, BLACK,260,160, int'(savedata.scores[0].player_name[3]));
+    for (int i = 0; i < 5; i++) begin
+        //name
+        text = place_glyph(text, BLACK,200,160 + (i*50), GLYPH_DIGIT_0 + 1+ i);
+        text = place_glyph(text, BLACK,220,160 + (i*50), int'(savedata.scores[i].player_name[0]));
+        text = place_glyph(text, BLACK,240,160 + (i*50), int'(savedata.scores[i].player_name[1]));
+        text = place_glyph(text, BLACK,260,160 + (i*50), int'(savedata.scores[i].player_name[2]));
+        text = place_glyph(text, BLACK,280,160 + (i*50), int'(savedata.scores[i].player_name[3]));
+        text = place_glyph(text, BLACK,300,160 + (i*50), int'(savedata.scores[i].player_name[4]));
+        //score
+        text = place_glyph(text, BLACK,340,160 + (i*50), int'((savedata.scores[i].score_time) / 100));
+        text = place_glyph(text, BLACK,360,160 + (i*50), int'(((savedata.scores[i].score_time) / 10) % 10));
+        text = place_glyph(text, BLACK,380,160 + (i*50), int'((savedata.scores[i].score_time) % 10));
+    end
     return text;
 endfunction
 
