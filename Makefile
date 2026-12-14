@@ -6,7 +6,9 @@ SOURCES := $(shell find . -name '*.sv' -o -name '*.svh')
 TOP := top
 # These are iCE40 builtin modules that slang shouldn't try to handle itself.
 SLANG_FLAGS := --blackboxed-module=SB_PLL40_CORE --blackboxed-module=SB_IO
-YOSYS_DATA_DIR = $(shell apio raw -- yosys-config --datdir)
+# Declarations of the iCE40 builtin modules (Yosys's ice40/cells_sim.v), shared with the slang
+# language server. It's checked in because Windows builds of Yosys don't ship yosys-config to find it.
+ICE40_CELLS := .slang/lib/ice40_cells_sim.v
 
 
 # Code snippet that sets $$h to the "hidden" version of broken filepath $$f.
@@ -45,10 +47,10 @@ $(BUILD)/hardware.asc: $(BUILD)/hardware.json constraints.pcf
 		--json $(BUILD)/hardware.json --asc $(BUILD)/hardware.asc
 
 # Synthesize
-$(BUILD)/hardware.json: $(SOURCES) sources.f
+$(BUILD)/hardware.json: $(SOURCES) sources.f $(ICE40_CELLS)
 	@mkdir -p $(BUILD)
 	@apio raw -- yosys -q -m slang -p "read_slang -F sources.f --top=$(TOP) \
-		--libfile=$(YOSYS_DATA_DIR)/ice40/cells_sim.v $(SLANG_FLAGS); \
+		--libfile=$(ICE40_CELLS) $(SLANG_FLAGS); \
 		synth_ice40 -top $(TOP) -json $(BUILD)/hardware.json"
 
 clean:
