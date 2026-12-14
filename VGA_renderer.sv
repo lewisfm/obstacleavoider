@@ -338,16 +338,11 @@ function automatic glyph_pixel_t playing_stats();
                             GLYPH_DIGIT_0+ health % 10);
     return text;
 endfunction
-
-
-//===========Leaderboard===========//
-
-function automatic color_t leaderboard_background();
-    return BLUE;
-endfunction
-
-
-function automatic glyph_pixel_t leaderboard_text();
+// =========rankings===========//
+function automatic glyph_pixel_t ranks(
+    input glyph_pixel_t prev,
+    input color_t color
+);    
     glyph_pixel_t text;
     logic in_row, in_column;
     logic [2:0] row;
@@ -355,22 +350,9 @@ function automatic glyph_pixel_t leaderboard_text();
     logic [9:0] row_y, column_x;
     logic [$bits(savedata.scores[0].score_time)-1:0] score;
     int glyph;
-    text = NO_GLYPH;
-    // leaderboard word
-    text = place_glyph(text, YELLOW,210,100,12);
-    text = place_glyph(text, YELLOW,230,100,5);
-    text = place_glyph(text, YELLOW,250,100,1);
-    text = place_glyph(text, YELLOW,270,100,4);
-    text = place_glyph(text, YELLOW,290,100,5);
-    text = place_glyph(text, YELLOW,310,100,18);
-    text = place_glyph(text, YELLOW,330,100,2);
-    text = place_glyph(text, YELLOW,350,100,15);
-    text = place_glyph(text, YELLOW,370,100,1);
-    text = place_glyph(text, YELLOW,390,100,18);
-    text = place_glyph(text, YELLOW,410,100,4);
-
-    // rankings 
     
+    text = prev;
+
     in_row = 0; row = 0; row_y = 0;
     for (int i = 0; i < 5; i++) begin
         if (pixel.y >= 160 + i*50 && pixel.y < 180 + i*50) begin
@@ -383,6 +365,7 @@ function automatic glyph_pixel_t leaderboard_text();
             in_column = 1; column = j; column_x = 200 + j*20;
         end
     end
+
     score = savedata.scores[row].score_time;
 
     case (column)
@@ -401,23 +384,42 @@ function automatic glyph_pixel_t leaderboard_text();
         text = place_glyph(text, YELLOW, column_x, row_y, glyph);
     return text;
 endfunction
+    
+
+//===========Leaderboard===========//
+
+function automatic color_t leaderboard_background();
+    return BLUE;
+endfunction
+
+
+function automatic glyph_pixel_t leaderboard_text();
+    glyph_pixel_t text;
+    text = NO_GLYPH;
+    // leaderboard word
+    text = place_glyph(text, YELLOW,210,100,12);
+    text = place_glyph(text, YELLOW,230,100,5);
+    text = place_glyph(text, YELLOW,250,100,1);
+    text = place_glyph(text, YELLOW,270,100,4);
+    text = place_glyph(text, YELLOW,290,100,5);
+    text = place_glyph(text, YELLOW,310,100,18);
+    text = place_glyph(text, YELLOW,330,100,2);
+    text = place_glyph(text, YELLOW,350,100,15);
+    text = place_glyph(text, YELLOW,370,100,1);
+    text = place_glyph(text, YELLOW,390,100,18);
+    text = place_glyph(text, YELLOW,410,100,4);
+    return text;
+endfunction
 //===========Gameover===========//
 
 function automatic color_t gameover_background();
     return RED;
 endfunction
 
-
 function automatic glyph_pixel_t gameover_text();
     glyph_pixel_t text;
-    logic in_row, in_column;
-    logic [2:0] row;
-    logic [3:0] column;
-    logic [9:0] row_y, column_x;
-    logic [$bits(savedata.scores[0].score_time)-1:0] score;
-    int glyph;
-
     text = NO_GLYPH;
+
     // game over
     text = place_glyph(text, BLACK, 230,100 , 7);
     text = place_glyph(text, BLACK, 250, 100, 1);
@@ -428,35 +430,6 @@ function automatic glyph_pixel_t gameover_text();
     text = place_glyph(text, BLACK, 350, 100, 22);
     text = place_glyph(text, BLACK, 370, 100, 5);
     text = place_glyph(text, BLACK, 390, 100, 18);
-    
-    in_row = 0; row = 0; row_y = 0;
-    for (int i = 0; i < 5; i++) begin
-        if (pixel.y >= 160 + i*50 && pixel.y < 180 + i*50) begin
-            in_row = 1; row = i; row_y = 160 + i*50;
-        end
-    end
-    in_column = 0; column = 0; column_x = 0;
-    for (int j = 0; j < 11; j++) begin
-        if (pixel.x >= 200 + j*20 && pixel.x < 220 + j*20) begin
-            in_column = 1; column = j; column_x = 200 + j*20;
-        end
-    end
-    score = savedata.scores[row].score_time;
-
-    case (column)
-        0: glyph = GLYPH_DIGIT_0 + 1 + row;
-        1: glyph = savedata.scores[row].player_name[column-1];
-        2: glyph = savedata.scores[row].player_name[column-1];
-        3: glyph = savedata.scores[row].player_name[column-1];
-        4: glyph = savedata.scores[row].player_name[column-1];
-        5: glyph = savedata.scores[row].player_name[column-1];
-        6: glyph = savedata.scores[row].player_name[column-1];
-        8: glyph = GLYPH_DIGIT_0 + score / 100;
-        9: glyph = GLYPH_DIGIT_0 + (score / 10) % 10;
-        default: glyph = GLYPH_DIGIT_0 + score & 10;
-    endcase
-    if (in_row && in_column && column != 7)
-        text = place_glyph(text, BLACK, column_x, row_y, glyph);
     return text;
 endfunction
 
@@ -493,7 +466,8 @@ always_comb begin
         default:
             scene = BLACK;
     endcase
-
+    if (state == game_params::win_game || state == game_params::lose_game)
+        text = ranks(text, state == game_params ::lose_game ? BLACK : YELLOW);
     if (!video)
         rgb = BLACK;
     else if (text.hit && glyphs[text.glyph * GLYPH_PIXELS + text.dy * GLYPH_SIZE +text.dx])
