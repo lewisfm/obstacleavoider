@@ -316,12 +316,6 @@ function automatic sprite_pixel_t playing_potholes();
     point pos;
     found = 0;
     pos = '0;
-    logic active;
-    logic greater_equalx;
-    logic less_thanx;
-    logic greater_equaly;
-    logic less_thany;
-    active = potholes[i].active;
     for (int i = 0; i < POTHOLES; i++) begin
         if (
             potholes[i].active &&
