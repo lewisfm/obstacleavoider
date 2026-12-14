@@ -118,15 +118,6 @@ initial begin
 end
 
 
-logic [7:0] sprite_mem [0:MAX_SPRITE_BYTES-1];
-color_t palette_mem [0:MAX_PALETTE_COLORS-1];
-
-initial begin
-    $readmemb("sprites/sprites.mem", sprite_mem);
-    $readmemb("sprites/palette.mem", palette_mem);
-end
-
-
 typedef struct packed {
     logic [9:0] width;           // Up to 1023 pixels
     logic [9:0] height;          // Up to 1023 pixels
@@ -156,6 +147,23 @@ localparam sprite_info_t sprite_info [0:NUM_SPRITES-1] = '{
     car_sprite_info,
     pothole_sprite_info
 };
+
+typedef struct packed {
+    logic hit;
+    logic [12:0] addr;
+} sprite_pixel_t;
+
+
+// logic [7:0] sprite_mem [0:MAX_SPRITE_BYTES-1];
+logic [4:0] car_rom [0: (61*103)-1];
+logic [1:0] pothole_rom [0: (45*40)-1];
+color_t palette_mem [0:MAX_PALETTE_COLORS-1];
+
+initial begin
+    $readmemb("sprites/car.mem", car_rom);
+    $readmemb("sprites/pothole.mem", pothole_rom);
+    $readmemb("sprites/palette.mem", palette_mem);
+end
 
 
 //==========Rendering Functions===========//
@@ -201,59 +209,32 @@ function automatic glyph_pixel_t place_glyph(
 endfunction
 
 // Place a sprite on the screen
-function automatic color_t place_sprite(
+function automatic sprite_pixel_t place_sprite(
     input point position,
-    input color_t prev_color,
+    // input sprite_pixel_t prev,
     input int sprite_index
 );
 
     int width = int'(sprite_info[sprite_index].width);
     int height = int'(sprite_info[sprite_index].height);
-    int sprite_start_bit = int'(sprite_info[sprite_index].sprite_start);
-    int bits_per_pixel = int'(sprite_info[sprite_index].bits_per_pixel);
-    int palette_start = int'(sprite_info[sprite_index].palette_start);
     int sprite_x;
     int sprite_y;
-    int pixel_index;
-    int bit_address;
-    int palette_index;
-    logic [15:0] two;
-
-    logic [6:0] color_index;
 
 
-    place_sprite = prev_color;
+    place_sprite = '0;
 
-if (
-    int'(pixel.x) >= int'(position.x) &&
-    int'(pixel.x) < int'(position.x) + width &&
-    int'(pixel.y) >= int'(position.y) &&
-    int'(pixel.y) < int'(position.y) + height
-) begin
+    if (
+        int'(pixel.x) >= int'(position.x) &&
+        int'(pixel.x) < int'(position.x) + width &&
+        int'(pixel.y) >= int'(position.y) &&
+        int'(pixel.y) < int'(position.y) + height
+    ) begin
 
-    sprite_x = int'(pixel.x) - int'(position.x);
-    sprite_y = int'(pixel.y) - int'(position.y);
+        sprite_x = int'(pixel.x) - int'(position.x);
+        sprite_y = int'(pixel.y) - int'(position.y);
 
-    pixel_index = sprite_y * width + sprite_x;
-
-        bit_address =
-            sprite_start_bit +
-            pixel_index * bits_per_pixel;
-
-        color_index = '0;
-
-        // Read the pixel's bits, including across byte boundaries.
-        two = {sprite_mem[bit_address / 8], sprite_mem[bit_address / 8 + 1]};
-        color_index = two >> (16 - (bit_address % 8) - bits_per_pixel);
-        color_index &= (7'd1 << bits_per_pixel) - 1;
-
-        // Index zero is transparent.
-        if (color_index != 0) begin
-            palette_index =
-                palette_start + int'(color_index) - 1;
-
-            place_sprite = palette_mem[palette_index];
-        end
+        place_sprite.hit = '1;
+        place_sprite.addr = sprite_y * width + sprite_x;
     end
 endfunction
 
@@ -284,26 +265,16 @@ endfunction
 
 //===========Playing===========//
 
-function automatic color_t render_playing();
+function automatic sprite_pixel_t render_car();
 
     point car_screen_pos;
 
-    color_t color;
-
-    color = playing_background();
-    color = playing_potholes(color);
-
-    // Place car over background and potholes.
-
     car_screen_pos = car_pos;
     car_screen_pos.y = CAR_SCREEN_Y;
-    color = place_sprite(
+    return place_sprite(
         car_screen_pos,
-        color,
         CAR_SPRITE
     );
-
-    return color;
 
 endfunction
 
@@ -340,7 +311,7 @@ function automatic color_t playing_background();
 endfunction
 
 
-function automatic color_t playing_potholes(input color_t prev_color);
+function automatic sprite_pixel_t playing_potholes();
     logic found;
     point pos;
     found = 0;
@@ -359,8 +330,8 @@ function automatic color_t playing_potholes(input color_t prev_color);
         end
     end
     if (found)
-        return place_sprite(pos, prev_color, POTHOLE_SPRITE);
-    return prev_color;
+        return place_sprite(pos, POTHOLE_SPRITE);
+    else return '0;
 
 endfunction
 
@@ -519,6 +490,8 @@ endfunction
 
 color_t scene;
 glyph_pixel_t text;
+sprite_pixel_t car;
+sprite_pixel_t pothole;
 
 // Figure out scene color and which character that we're rendering, if any.
 always_comb begin
@@ -527,21 +500,29 @@ always_comb begin
     case (state)
         game_params::start_screen: begin
             scene = menu_background();
+            car = '0;
+            pothole = '0;
             text = menu_text();
         end
 
         game_params::in_game: begin
-            scene = render_playing();
+            scene = playing_background();
+            car = render_car();
+            pothole = playing_potholes();
             text = playing_stats();
         end
 
         game_params::win_game: begin
             scene = leaderboard_background();
+            car = '0;
+            pothole = '0;
             text = leaderboard_text();
         end
 
         game_params::lose_game: begin
             scene = gameover_background();
+            car = '0;
+            pothole = '0;
             text = gameover_text();
         end
 
@@ -556,13 +537,18 @@ end
 // Sequential renderer - pulls glyph data from ROM if needed.
 glyph_pixel_t rendered_text;
 color_t rendered_scene;
-logic in_text_mask;
-logic rendered_video;
+logic in_text_mask, rendered_video, car_hit_q, pothole_hit_q;
+logic [4:0] car_index, pothole_index;
+
 always_ff @(posedge clk) begin
     rendered_text <= text;
     rendered_scene <= scene;
     rendered_video <= video;
     in_text_mask <= glyph_data[GLYPH_PIXELS * text.glyph + text.dy * GLYPH_SIZE + text.dx];
+    car_index     <= car_rom[car.addr];
+    pothole_index <= 5'(pothole_rom[pothole.addr]);
+    car_hit_q     <= car.hit;
+    pothole_hit_q <= pothole.hit;
     // These are delayed by a cycle to match the pixel we're actually showing.
     // (The renderer outputs pixels one cycle late, so we have to tell the display about it one
     // cycle late.)
@@ -577,6 +563,11 @@ always_comb begin
     // To show text color - must be inside text bounding box & inside the actual text shape too.
     else if (rendered_text.hit && in_text_mask)
         rgb = rendered_text.color;
+    // For these sprites, 0 is the alpha color.
+    else if (car_hit_q && car_index != 0)
+        rgb = palette_mem[car_index - 1];
+    else if (pothole_hit_q && pothole_index != 0)
+        rgb = palette_mem[pothole_index - 1];
     else
         rgb = rendered_scene;
 end
