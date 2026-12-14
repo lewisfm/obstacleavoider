@@ -276,14 +276,18 @@ function automatic color_t playing_background();
     // Grass
     if (pixel.x < 100 || pixel.x > 380) begin
 
-        if ((pixel.y / 4) % 2 == 1)
-            return GREEN;
+        if (pixel.y % 2 == 1)
+            if (pixel.x % 2 == 1)
+                return GREEN;
+            else
+                return DARK_GREEN;
         else
-            return DIRTY_GREEN;
+            if (pixel.x % 2 == 1)
+                return DIRTY_GREEN;
+            else 
+                return LIGHT_GREEN;
     end
-
     // Road
-
     return GRAY;
 endfunction
 
