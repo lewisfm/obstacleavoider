@@ -42,7 +42,6 @@ reg [7:0] fifty;
 // Screen dimensions
 localparam int CAR_SCREEN_Y = 200;
 
-
 //===========Sprites===========//
 
 localparam int MAX_SPRITE_PIXELS = 12800;
@@ -390,7 +389,6 @@ function automatic glyph_pixel_t gameover_text();
     text = place_glyph(text, BLACK,240,160, int'(savedata.scores[0].player_name[2]));
     text = place_glyph(text, BLACK,260,160, int'(savedata.scores[0].player_name[3]));
     text = place_glyph(text, BLACK,280,160, int'(savedata.scores[0].player_name[4]));
-    //score
     return text;
 endfunction
 
