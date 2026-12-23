@@ -1,38 +1,44 @@
 // ... --binary --timing --sv --top-module VGA_renderer_tb VGA_renderer.sv VGA_renderer_tb.sv
 // ./obj_dir/VVGA_renderer_tb
 // convert input.ppm output.png
-/*
+
+import savedata::*;
+import game_params::*;
+
+
 module VGA_renderer_tb;
 
     // Inputs to VGA_render
-    logic columns;
     logic video;
     logic [3:0] minutes;
     logic [5:0] seconds;
-    
-    point car_pos;
-    point [2:0] pothole_pos;
+    logic [6:0] health;
 
-    savedata_t savedata;
+    point car_pos;
+    game_params::pothole_screen_t [2:0] potholes;
+
+    savedata_t save_data_tb;
     point pixel;
-    state_t state;
+    game_states state;
 
     // Output from VGA_render
     logic [5:0] rgb;
 
     // Screen dimensions
-    localparam int WIDTH = 480;
-    localparam int HEIGHT = 680;
+    localparam int WIDTH = 640;
+    localparam int HEIGHT = 480;
 
     // Instantiate the renderer
-    VGA_render dut (
-        .columns(columns),
+    VGA_render #(
+        .POTHOLES(3)
+    ) dut (
         .video(video),
-        .car_pos(car_pos),
-        .pothole_pos(pothole_pos),
-        .savedata(savedata),
         .minutes(minutes),
         .seconds(seconds),
+        .health(health),
+        .car_pos(car_pos),
+        .potholes(potholes),
+        .save_data(save_data_tb),
         .pixel(pixel),
         .state(state),
         .rgb(rgb)
@@ -40,7 +46,7 @@ module VGA_renderer_tb;
 
     // Render an entire screen and save it as a PPM image
     task automatic render_screen(
-        input state_t screen_state,
+        input game_params::game_states screen_state,
         input string filename
     );
 
@@ -93,32 +99,38 @@ module VGA_renderer_tb;
     // Initialize inputs and render all screens
     initial begin
 
-        // General inputs
-        columns = 0;
-        video = 1;
+    video = 1;
+    save_data_tb = savedata::TEST_DATA;
 
-        // Initialize savedata
-        savedata = '0;
+    minutes = 1;
+    seconds = 30;
+    health = 100;
 
         // Initial car position
         car_pos.x = 200;
         car_pos.y = 300;
 
         // Initial pothole positions
-        pothole_pos[0].x = 150;
-        pothole_pos[0].y = 100;
+        potholes[0].active = 1;
+        potholes[0].x = 150;
+        potholes[0].y = 100;
+        potholes[0].size = 0;
 
-        pothole_pos[1].x = 250;
-        pothole_pos[1].y = 200;
+        potholes[1].active = 1;
+        potholes[1].x = 250;
+        potholes[1].y = 200;
+        potholes[1].size = 1;
 
-        pothole_pos[2].x = 300;
-        pothole_pos[2].y = 350;
+        potholes[2].active = 1;
+        potholes[2].x = 300;
+        potholes[2].y = 350;
+        potholes[2].size = 2;
 
         // Generate all four screens
-        render_screen(Menu, "menu.ppm");
-        render_screen(Playing, "playing.ppm");
-        render_screen(Leaderboard, "leaderboard.ppm");
-        render_screen(Gameover, "gameover.ppm");
+        render_screen(game_params::start_screen, "menu.ppm");
+        render_screen(game_params::in_game, "playing.ppm");
+        render_screen(game_params::win_game, "leaderboard.ppm");
+        render_screen(game_params::lose_game, "gameover.ppm");
 
         $display("All screens rendered!");
 
@@ -126,4 +138,3 @@ module VGA_renderer_tb;
     end
 
 endmodule
-*/
