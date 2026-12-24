@@ -1,3 +1,4 @@
+// Keyboard module to allow user to enter their name.
 import game_params::*;
 module keyboard (
     input logic clk,

@@ -1,4 +1,4 @@
-
+# Converts PNG images of sprites into memory files the FPGA can load.
 from PIL import Image
 from pathlib import Path
 import json

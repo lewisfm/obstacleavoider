@@ -20,12 +20,14 @@ module state_input (
             dead <= 0;
             finished <= 0;
         end
+        // If the car's bottom has crossed the finish line, finished.
         if (y_position >= FINISH_Y) begin
             finished <= 1;
         end
         else begin
             finished <= 0;
         end
+        // If health below 0 or car is in the grass, dead.
         if (health <= 0 || car_x < 80 || car_x + CAR_W > 360) begin
             dead <= 1;
         end
@@ -33,7 +35,7 @@ module state_input (
             dead <= 0;
         end
         if (curr_input) begin
-            pressed <= 2'b01;
+            pressed <= 1;
         end
         else begin
             pressed <= 0;
