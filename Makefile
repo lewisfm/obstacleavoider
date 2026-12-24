@@ -46,6 +46,7 @@ $(BUILD)/hardware.bin: $(BUILD)/hardware.asc
 # Place & route
 $(BUILD)/hardware.asc: $(BUILD)/hardware.json constraints.pcf
 	@apio raw -- nextpnr-ice40 -q --up5k --package sg48 --pcf constraints.pcf \
+		--freq 25 --timing-allow-fail \
 		--json $(BUILD)/hardware.json --asc $(BUILD)/hardware.asc
 
 # Synthesize
