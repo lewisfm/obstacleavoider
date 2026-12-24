@@ -1,18 +1,20 @@
 ES04 final project.
 
-Overview: Implementation for a game where the user plays as a car on a racetrack, needing to avoid potholes and get
+## Overview: 
+Implementation for a game where the user plays as a car on a racetrack, needing to avoid potholes and get
 to the finish line as fast as possible. It includes a leaderboard where your time is your score,
 and the lower your score the better. 
 
-To Run: to build and flash, connect your computer to the FPGA, run make build, and then make upload. To
+## To Run: 
+To build and flash, connect your computer to the FPGA, run make build, and then make upload. To
 run the testbenches, run make sim TB='your_testbench_here'. Requires apio and yosys-slang newest version,
 here: https://github.com/povik/sv-elab/releases/tag/2026-11-24. Current apio download does
 not give the most updated yosys-slang required.
 IMPORTANT: Alternatively, Yosys 0.71+ includes read_slang built in (tested with pip install yowasp-yosys yowasp-nextpnr-ice40),
 so you could do that too.
 
-Map File:  
-'''
+## Map File:  
+```
 obstacleavoider/
 ├── top.sv               Top level: PLL, VGA, renderer, controller, game logic, pins
 ├── VGA_clock.sv         PLL: 12 MHz board clock → 25.125 MHz pixel clock
@@ -39,7 +41,8 @@ obstacleavoider/
 │   ├── save_load.sv     Loads and saves the leaderboard
 │   └── i2c_controller.sv   I²C bus driver
 └── sprites/             Sprite images, palette, and generation scripts
-'''
+```
 
-Required Materials: It requires an UPduino 3.1 FPGA, a VGA monitor with a 640x480 resolution,
+## Required Materials: 
+It requires an UPduino 3.1 FPGA, a VGA monitor with a 640x480 resolution,
 an EEPROM flash drive, and an NES controller. 
