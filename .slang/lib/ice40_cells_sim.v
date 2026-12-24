@@ -1,6 +1,7 @@
-// iCE40 simulation models, copied from yosys (share/yosys/ice40/cells_sim.v)
-// so slang-server can resolve SB_* primitives. Not used for synthesis:
-// apio ignores hidden directories like .slang/. Yosys is ISC-licensed.
+// This file contains models of iCE40 builtins copied from `share/yosys/ice40/cells_sim.v`. This
+// lets slang learn about what builtins are available and could theoretically be used in simulation
+// too. The bodies of these modules aren't synthesized because we mark them as blackboxed in
+// Makefile.
 
 `timescale 1ps / 1ps
 `define SB_DFF_INIT initial Q = 0;

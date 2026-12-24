@@ -1,13 +1,15 @@
 # Broken files that don't compile in iverilog, these are renamed to have a period at the start so
 # apio doesn't pick them up.
-BROKEN := game_state/game_state_tb.sv
+BROKEN := game_state/game_state_tb.sv top.sv VGA_renderer.sv
 BUILD := _build/default
 SOURCES := $(wildcard *.sv *.svh */*.sv */*.svh)
 TOP := top
 # These are iCE40 builtin modules that slang shouldn't try to handle itself.
 SLANG_FLAGS := --blackboxed-module=SB_PLL40_CORE --blackboxed-module=SB_IO
-# Declarations of the iCE40 builtin modules (Yosys's ice40/cells_sim.v), shared with the slang
-# language server. It's checked in because Windows builds of Yosys don't ship yosys-config to find it.
+# This file includes declarations of iCE40 builtins, which slang uses to learn about their ports
+# and parameters. Since we've marked the ones we used with "--blackboxed-module", they're not
+# actually synthesized, but they do have an implementation that could possibly be used for
+# simulation.
 ICE40_CELLS := .slang/lib/ice40_cells_sim.v
 
 
