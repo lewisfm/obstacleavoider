@@ -35,7 +35,6 @@ module leaderboard_tb ();
     logic frame_tick;
     vga vga (
         .clk       (clk),
-        .reset     (rst),
         .frame_tick(frame_tick)
     );
 
