@@ -1,3 +1,5 @@
+// Top module for game_state, instantiated the other modules using inputs from
+// top and returns outputs other sections need.
 import game_params::*;
 module game_logic (
     input logic clk,
